@@ -1,6 +1,6 @@
 {
   "name": "zenix-videocover",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "ZENIX VideoCover: send WhatsApp videos with a custom cover (local app, Node.js + Baileys)",
   "scripts": {
     "start": "node server.mjs --open",

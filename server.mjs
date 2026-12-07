@@ -14,7 +14,7 @@ import { spawn } from 'node:child_process';
 import { probeVideo, sha256File, makeInlineThumb, buildCoverVideo, targetSize, normalizeCover } from './lib/media.mjs';
 import { WhatsApp } from './lib/wa.mjs';
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.ZVC_DATA || path.join(ROOT, 'data');
 const PROJECTS = path.join(DATA, 'projects');
@@ -40,7 +40,7 @@ let sending = false;
 const pdir = (id) => path.join(PROJECTS, id);
 const saveProject = (p) => fsp.writeFile(path.join(pdir(p.id), 'project.json'), JSON.stringify(p, null, 2)).catch(() => {});
 const saveHistory = () => fsp.writeFile(HISTORY_FILE, JSON.stringify(history.slice(0, 200), null, 2)).catch(() => {});
-const buildKey = (p) => [p.cover?.updatedAt ?? 0, p.settings.quality, p.settings.compress ? 1 : 0].join('|');
+const buildKey = (p) => [p.cover?.updatedAt ?? 0, p.settings.mode, p.settings.mode === 'universal' ? (p.settings.flash || 'micro') : '', p.settings.quality, p.settings.compress ? 1 : 0].join('|');
 
 for (const id of await fsp.readdir(PROJECTS)) {
   try {
@@ -180,6 +180,7 @@ async function saveCover(req, p) {
 
 function startBuild(p) {
   if (!p.cover) throw new HttpError(400, 'Add a cover first.');
+  if (p.settings.mode === 'untouched') throw new HttpError(400, 'Untouched original needs no preparing.');
   if (building) throw new HttpError(409, 'Another video is being prepared. Wait for it to finish.');
   const key = buildKey(p);
   building = p.id;
@@ -188,7 +189,7 @@ function startBuild(p) {
     try {
       const r = await buildCoverVideo({
         video: path.join(pdir(p.id), 'original.mp4'), cover: path.join(pdir(p.id), 'cover.jpg'), info: p.video,
-        outFile: path.join(pdir(p.id), 'prepared.mp4'), quality: p.settings.quality, compress: p.settings.compress,
+        outFile: path.join(pdir(p.id), 'prepared.mp4'), mode: p.settings.mode, flash: p.settings.flash || 'micro', quality: p.settings.quality, compress: p.settings.compress,
         onProgress: (pct) => { if (p.build?.status === 'building') p.build.percent = pct; },
       });
       p.build = { status: 'ready', key, builtAt: Date.now(), ...r };
@@ -212,7 +213,7 @@ function startSend(p, body) {
     to = body.to.replace(/[\s+()-]/g, '');
     if (!/^\d{8,15}$/.test(to)) throw new HttpError(400, 'Enter the number with its country code, digits only. Example: 971501234567');
   }
-  const lasting = p.settings.mode === 'lasting';
+  const lasting = p.settings.mode !== 'untouched'; // a prepared copy is sent
   if (lasting && !(p.build?.status === 'ready' && p.build.key === buildKey(p))) throw new HttpError(409, 'Prepare the video first.');
   const caption = String(body.caption ?? '').slice(0, 1024);
   const file = path.join(pdir(p.id), lasting ? 'prepared.mp4' : 'original.mp4');
@@ -221,7 +222,7 @@ function startSend(p, body) {
 
   const entry = {
     id: crypto.randomBytes(6).toString('hex'), messageId: null, projectId: p.id, projectName: p.name,
-    to: self ? wa.state.me : to, self, caption, mode: p.settings.mode, quality: lasting ? p.settings.quality : 'untouched',
+    to: self ? wa.state.me : to, self, caption, mode: p.settings.mode, flash: p.settings.mode === 'universal' ? (p.settings.flash || 'micro') : null, quality: lasting ? p.settings.quality : 'untouched',
     bytes: meta.bytes, at: Date.now(), status: 'sending', error: null, statuses: [], thumb: null, checks: null,
   };
   history.unshift(entry); sending = true; p.caption = caption; saveProject(p);
@@ -306,8 +307,9 @@ async function handle(req, res) {
     if (key === 'PUT cover') return json(res, 200, await saveCover(req, p));
     if (key === 'POST settings') {
       const b = await readJson(req);
-      if (b.mode !== undefined) { if (!['lasting', 'untouched'].includes(b.mode)) throw new HttpError(400, 'Unknown mode.'); p.settings.mode = b.mode; }
+      if (b.mode !== undefined) { if (!['lasting', 'universal', 'untouched'].includes(b.mode)) throw new HttpError(400, 'Unknown mode.'); p.settings.mode = b.mode; }
       if (b.quality !== undefined) { if (!['original', '2160', '1080', '720'].includes(String(b.quality))) throw new HttpError(400, 'Unknown quality.'); p.settings.quality = String(b.quality); }
+      if (b.flash !== undefined) { if (!['micro', 'frame'].includes(b.flash)) throw new HttpError(400, 'Unknown cover length.'); p.settings.flash = b.flash; }
       if (b.compress !== undefined) p.settings.compress = b.compress === true;
       if (b.caption !== undefined) p.caption = String(b.caption).slice(0, 1024);
       p.updatedAt = Date.now(); await saveProject(p);

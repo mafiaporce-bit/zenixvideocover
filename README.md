@@ -31,6 +31,19 @@ The app makes a **copy** of your video where the cover is the very first frame, 
 
 **"Untouched original"** mode sends your exact file byte for byte (checked by SHA-256). The cover then shows only until the video downloads.
 
+## "All phones" mode (experimental, v0.4)
+
+Tonight's iPhone test showed that the iPhone took its thumbnail from the first *keyframe in the part of the video that plays* (2.2 s in, exactly where the first playable keyframe was). The hidden frame is not in that part, so the iPhone skips it.
+
+"All phones" therefore makes the cover the **real first frame**, but for the shortest time a video file allows:
+
+* **Shortest:** one tick of a 1/90000-second clock, about 0.00001 s.
+* **One frame:** a single normal frame (about 0.04 s), as a fallback.
+
+The cover is also the only keyframe in the first 10 seconds, so a thumbnail maker cannot land on anything else. After each build the app checks that the first frame is the cover, that the footage follows, and how long the cover lasts.
+
+**Not yet tested on real phones.** Send one to an iPhone and an Android phone before relying on it. In this mode the cover is part of the video, even if nobody can see it.
+
 ## Start it (Windows)
 
 1. Install **Node.js LTS** from https://nodejs.org (once).
@@ -43,7 +56,7 @@ Or in PowerShell: `npm install` then `npm start`.
 
 1. **Video:** import an MP4 (H.264 + AAC is best; HD, Full HD and 4K are fine). You see resolution, size, length and frame rate.
 2. **Cover:** use an image (JPG, PNG, WebP) or pick a frame from the video. Crop by dragging, zoom, darken, add text and a logo. Saved as a JPEG in the video's shape.
-3. **Quality:** Lasting cover or Untouched original; Original, 4K, 1080p or 720p (never upscaled); optional smaller file.
+3. **Quality:** Lasting cover, All phones (experimental) or Untouched original; Original, 4K, 1080p or 720p (never upscaled); optional smaller file.
 4. **Send:** connect WhatsApp (QR code or pairing code), choose **Send to myself** first, add a caption, **Prepare video**, then **Send to WhatsApp** and confirm.
 
 The message preview is an illustration. The real result is what the recipient's phone shows.

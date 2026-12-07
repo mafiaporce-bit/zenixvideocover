@@ -389,6 +389,7 @@ const fmtWhen = (t) => {
   return d.toDateString() === now.toDateString() ? 'Today ' + time : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ' + time;
 };
 const codecName = (c) => ({ h264: 'H.264', hevc: 'HEVC', aac: 'AAC', vp9: 'VP9' }[c] || (c || 'none').toUpperCase());
+const MODE = { lasting: 'Lasting cover', universal: 'All phones (experimental)', untouched: 'Untouched original' };
 const ICON = {
   play: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg>',
   dl: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -563,21 +564,33 @@ function renderQuality() {
   const p = P(); let h;
   if (!p) h = `<p class="sub">Choose how the video is sent once you have imported one.</p>`;
   else {
-    const s = p.settings, lasting = s.mode === 'lasting', short = Math.min(p.video.width, p.video.height);
+    const s = p.settings, m = s.mode, prepared = m !== 'untouched', short = Math.min(p.video.width, p.video.height), flash = s.flash || 'micro';
     const opt = (v, label, need) => `<button type="button" data-v="${v}" aria-pressed="${s.quality === v}" ${need && short <= need ? 'disabled' : ''}>${label}</button>`;
+    const about = {
+      lasting: `Hides your cover as the very first frame, which players skip. Android keeps showing the cover after download and when forwarded. The video is re-encoded at high quality, and your original file is never changed.`,
+      universal: `Experimental. Your cover becomes the real first frame of the video, but only for a tiny moment, so phones that use the first playing frame (iPhone) should show it too. The video is re-encoded at high quality, and your original file is never changed.`,
+      untouched: `Sends your exact file, byte for byte, with footage and audio unchanged. The cover shows only until the video downloads, then phones replace it with a frame from the video.`,
+    }[m];
+    const truth = {
+      lasting: ['Cover stays after download and forwarding (tested).', 'Shows its own frame after download (tested).'],
+      universal: ['Expected to keep the cover. Not tested in this mode yet.', 'Expected to show your cover. Not tested yet, so send one to a real iPhone first.'],
+      untouched: ['Cover shows until download only (tested).', 'Shows its own frame after download.'],
+    }[m];
     h = `<div style="display:grid;gap:14px">
-      <div class="seg wide" id="segMode" role="group" aria-label="Cover mode"><button type="button" data-v="lasting" aria-pressed="${lasting}">Lasting cover</button><button type="button" data-v="untouched" aria-pressed="${!lasting}">Untouched original</button></div>
-      ${lasting ? `<p class="sub">Hides your cover as the very first frame, which players skip. Android keeps showing the cover after download and when forwarded. The video is re-encoded at high quality, and your original file is never changed.</p>
-        <div><p class="lbl" style="margin-bottom:6px">Resolution</p><div class="seg wide" id="segQ" role="group" aria-label="Resolution">${opt('original', 'Original')}${opt('2160', '4K', 2160)}${opt('1080', '1080p', 1080)}${opt('720', '720p', 720)}</div>
+      <div class="seg wide" id="segMode" role="group" aria-label="Cover mode"><button type="button" data-v="lasting" aria-pressed="${m === 'lasting'}">Lasting cover</button><button type="button" data-v="universal" aria-pressed="${m === 'universal'}">All phones</button><button type="button" data-v="untouched" aria-pressed="${m === 'untouched'}">Untouched</button></div>
+      <p class="sub">${about}</p>
+      ${m === 'universal' ? `<div><p class="lbl" style="margin-bottom:6px">How long the cover is on screen</p><div class="seg wide" id="segFlash" role="group" aria-label="Cover length"><button type="button" data-v="micro" aria-pressed="${flash === 'micro'}">Shortest (0.00001 s)</button><button type="button" data-v="frame" aria-pressed="${flash === 'frame'}">One frame (${(1 / p.video.fps).toFixed(3)} s)</button></div>
+        <p class="sub" style="margin-top:6px">Start with Shortest. Use One frame only if a phone does not pick up the cover. In this mode the cover is part of the video, even if nobody can see it.</p></div>` : ''}
+      ${prepared ? `<div><p class="lbl" style="margin-bottom:6px">Resolution</p><div class="seg wide" id="segQ" role="group" aria-label="Resolution">${opt('original', 'Original')}${opt('2160', '4K', 2160)}${opt('1080', '1080p', 1080)}${opt('720', '720p', 720)}</div>
         <p class="sub" style="margin-top:6px">Sends at ${p.target.width} × ${p.target.height}. The app never scales a video up, so larger sizes than your video are switched off.</p></div>
-        <label class="switch"><input type="checkbox" id="compress" ${s.compress ? 'checked' : ''}><span>Smaller file (stronger compression, slightly softer picture)</span></label>`
-      : `<p class="sub">Sends your exact file, byte for byte, with footage and audio unchanged. The cover shows only until the video downloads, then phones replace it with a frame from the video.</p>`}
-      <div class="truth"><b>Android</b><span>${lasting ? 'Cover stays after download and forwarding (tested).' : 'Cover shows until download only (tested).'}</span><b>iPhone</b><span>Shows its own frame after download (tested). No app can change this.</span></div>
+        <label class="switch"><input type="checkbox" id="compress" ${s.compress ? 'checked' : ''}><span>Smaller file (stronger compression, slightly softer picture)</span></label>` : ''}
+      <div class="truth"><b>Android</b><span>${truth[0]}</span><b>iPhone</b><span>${truth[1]}</span></div>
       <p class="sub">WhatsApp may still apply its own compression or limits, especially to large files.</p></div>`;
   }
   if (!setHtml('qualityBody', h)) return;
   const set = (patch) => run(async () => { await api('POST', `/api/projects/${p.id}/settings`, patch); await poll(); })();
   $('#segMode')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) set({ mode: b.dataset.v }); });
+  $('#segFlash')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) set({ flash: b.dataset.v }); });
   $('#segQ')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b && !b.disabled) set({ quality: b.dataset.v }); });
   $('#compress')?.addEventListener('change', (e) => set({ compress: e.target.checked }));
 }
@@ -585,7 +598,7 @@ function renderQuality() {
 function sendReady() {
   const p = P(), d = S.data; if (!p) return { ok: false, why: 'Import a video to begin.' };
   if (!p.cover) return { ok: false, why: 'Add a cover before sending.' };
-  const lasting = p.settings.mode === 'lasting';
+  const lasting = p.settings.mode !== 'untouched';
   if (lasting && !(p.build?.status === 'ready' && p.build.current)) return { ok: false, why: 'Prepare the video before sending.' };
   if (d.wa.status !== 'connected') return { ok: false, why: 'Connect WhatsApp before sending.', conn: true };
   if (d.busy.sending) return { ok: false, why: 'A message is being sent. Watch its status in the history.' };
@@ -599,17 +612,19 @@ function renderSend() {
   $('#toField').hidden = S.to !== 'number';
   let h = '';
   if (p && p.cover) {
-    const lasting = p.settings.mode === 'lasting', b = p.build;
+    const lasting = p.settings.mode !== 'untouched', b = p.build;
     if (!lasting) h = `<div class="checks"><span>${ICON.tick}Your original file, ${fmtBytes(p.video.bytes)}, sent unchanged.</span><span class="sub">Fingerprint (SHA-256): ${esc(p.video.sha256.slice(0, 12))}…${esc(p.video.sha256.slice(-8))}. The app checks this again right before sending.</span></div>`;
     else if (b?.status === 'building') h = `<div style="display:grid;gap:8px"><p class="lbl">Preparing the video ${b.percent || 0}%</p><div class="bar"><i style="width:${b.percent || 0}%"></i></div><p class="sub">Large or 4K videos take a few minutes. Keep the app window open.</p></div>`;
     else if (b?.status === 'ready' && b.current) h = `<div class="checks">
         <span>${ICON.tick}Prepared file: ${fmtBytes(b.bytes)}, ${b.width} × ${b.height}.</span>
-        <span>${ICON.tick}Playback starts on your footage, not on the cover.</span>
-        <span>${ICON.tick}Cover is stored as the hidden first frame.</span>
+        ${b.mode === 'universal' ? `<span>${ICON.tick}Cover is the first frame, on screen for ${b.checks.coverMs < 1 ? (b.checks.coverMs / 1000).toFixed(5) + ' s' : (b.checks.coverMs / 1000).toFixed(3) + ' s'}.</span>
+        <span>${ICON.tick}Your footage follows straight after.</span>`
+        : `<span>${ICON.tick}Playback starts on your footage, not on the cover.</span>
+        <span>${ICON.tick}Cover is stored as the hidden first frame.</span>`}
         <span>${ICON.tick}Audio ${esc(b.audio)}.</span>
         ${b.bytes > S.data.warnSendBytes ? `<p class="warn">This file is over ${fmtBytes(S.data.warnSendBytes)}. WhatsApp may refuse it. Try 1080p, 720p or the smaller-file switch.</p>` : ''}
         <button class="btn quiet" id="btnPlayPrepared" type="button" style="justify-self:start;padding-left:0">Play the prepared file in the preview</button></div>`;
-    else h = `<div style="display:grid;gap:8px">${b?.status === 'error' && b.current ? `<p class="err">${esc(b.error)}</p>` : ''}${b && !b.current && b.status !== 'building' ? `<p class="sub">Your cover or quality changed, so the video needs preparing again.</p>` : ''}
+    else h = `<div style="display:grid;gap:8px">${b?.status === 'error' && b.current ? `<p class="err">${esc(b.error)}</p>` : ''}${b && !b.current && b.status !== 'building' ? `<p class="sub">Your cover or settings changed, so the video needs preparing again.</p>` : ''}
         <button class="btn block" id="btnBuild" type="button" ${S.data.busy.building ? 'disabled' : ''}>Prepare video</button></div>`;
   }
   if (setHtml('prep', h)) {
@@ -630,7 +645,7 @@ function renderStage() {
   seg('segStage', S.view, (v) => { S.view = v; S.playing = false; render(); });
   const f = (p && S.frames[p.id]) || {};
   const cover = p?.cover ? `/api/projects/${p.id}/cover?t=${p.cover.updatedAt}` : null;
-  const lasting = p?.settings.mode === 'lasting';
+  const mode = p?.settings.mode, lasting = mode !== 'untouched';
   let img = null, blur = false, dl = false, note = '', canPlay = false;
   if (!p) note = 'Import a video to see how the message will look in the chat.';
   else if (!cover) { img = f.first; canPlay = true; note = 'Without a cover, WhatsApp shows a frame from the video. Add your cover in step 2.'; }
@@ -638,9 +653,11 @@ function renderStage() {
     img = cover; blur = true; dl = true;
     note = S.device === 'android' ? '<strong>Tested on Android:</strong> before the video downloads, the chat shows a small, blurred version of your cover.' : 'Before download, iPhone should show the same blurred cover. This has not been confirmed on a real iPhone yet.';
   } else if (S.device === 'android') {
-    if (lasting) { img = cover; canPlay = true; note = '<strong>Tested on Android:</strong> the cover stays sharp after download and when the message is forwarded. On play, the cover holds for a split second while the player opens, then your footage starts.'; }
+    if (mode === 'universal') { img = cover; canPlay = true; note = 'Expected on Android: the cover stays, as with Lasting cover. This mode has not been tested on a real phone yet.'; }
+    else if (lasting) { img = cover; canPlay = true; note = '<strong>Tested on Android:</strong> the cover stays sharp after download and when the message is forwarded. On play, the cover holds for a split second while the player opens, then your footage starts.'; }
     else { img = f.first; canPlay = true; note = '<strong>Tested on Android:</strong> with Untouched original, the phone replaces your cover with a video frame once it downloads.'; }
-  } else { img = f.iphone || f.first; canPlay = true; note = '<strong>Tested on iPhone:</strong> after download it shows its own frame from a couple of seconds into the video. The frame shown here is approximate.'; }
+  } else if (mode === 'universal') { img = cover; canPlay = true; note = 'Expected on iPhone: your cover, because it is the first frame that plays. Not tested yet, so send one to a real iPhone before promising it.'; }
+  else { img = f.iphone || f.first; canPlay = true; note = '<strong>Tested on iPhone:</strong> after download it shows its own frame from a couple of seconds into the video. The frame shown here is approximate.'; }
 
   const media = $('#media');
   const ar = p ? Math.min(1.91, Math.max(0.75, p.video.width / p.video.height)) : 16 / 9;
@@ -657,7 +674,7 @@ function renderStage() {
     $('#btnPlay')?.addEventListener('click', () => { S.playing = true; S.sig.media = null; renderStage(); });
     media.querySelector('video')?.addEventListener('ended', () => { S.playing = false; S.sig.media = null; renderStage(); });
   }
-  if (S.playing && canPlay) note = usePrepared ? 'Playing the prepared file. It starts on your footage. The hidden cover frame is skipped.' : 'Playing your original video.';
+  if (S.playing && canPlay) note = !usePrepared ? 'Playing your original video.' : mode === 'universal' ? 'Playing the prepared file. The cover frame is at the very start, too short to see.' : 'Playing the prepared file. It starts on your footage. The hidden cover frame is skipped.';
   setHtml('stageNote', note);
   const cap = $('#caption').value.trim(); $('#cap').hidden = !cap || !p; $('#cap').textContent = cap;
   $('#who').textContent = S.to === 'self' ? 'Your own chat (Message yourself)' : "Recipient's chat";
@@ -676,7 +693,7 @@ function renderLists() {
 
   const label = { sending: 'Sending to WhatsApp…', sent: 'Sent', delivered: 'Delivered', read: 'Read', played: 'Played', error: 'Failed' };
   const hh = d.history.length ? d.history.map((x) => `<div class="h"><div class="ph">${x.thumb ? `<img src="${x.thumb}" alt="">` : ''}</div><div class="b">
-      <b>${esc(x.projectName)}</b><small>To ${x.self ? 'myself' : '+' + esc(x.to)}, ${fmtWhen(x.at)}, ${x.mode === 'lasting' ? 'lasting cover' : 'untouched original'}, ${fmtBytes(x.bytes)}</small>
+      <b>${esc(x.projectName)}</b><small>To ${x.self ? 'myself' : '+' + esc(x.to)}, ${fmtWhen(x.at)}, ${(MODE[x.mode] || x.mode).toLowerCase()}${x.flash ? (x.flash === 'micro' ? ', shortest' : ', one frame') : ''}, ${fmtBytes(x.bytes)}</small>
       <span class="st ${x.status}"><i></i>${label[x.status] || x.status}${x.error ? ': ' + esc(x.error) : ''}</span></div></div>`).join('')
     : `<p class="sub">Nothing sent yet. Your first test should be Send to myself.</p>`;
   setHtml('history', hh);
@@ -718,15 +735,15 @@ $('#btnSend').addEventListener('click', () => {
   const r = sendReady(); const p = P();
   if (r.conn) return openConn();
   if (!r.ok) return toast(r.why, true);
-  const lasting = p.settings.mode === 'lasting';
+  const lasting = p.settings.mode !== 'untouched';
   const to = S.to === 'self' ? `Myself (+${S.data.wa.me})` : '+' + $('#toNum').value.replace(/[\s+()-]/g, '');
   const cap = $('#caption').value.trim();
   $('#cfBody').innerHTML = `<div class="covthumb" style="width:100%;max-width:260px;justify-self:center"><img src="/api/projects/${p.id}/cover?t=${p.cover.updatedAt}" alt="Cover"></div>
     <div class="sumrow"><span>To</span><span><strong>${esc(to)}</strong></span></div>
     <div class="sumrow"><span>Video</span><span>${esc(p.name)}, ${fmtDur(p.video.seconds)}, ${fmtBytes(lasting ? p.build.bytes : p.video.bytes)}</span></div>
-    <div class="sumrow"><span>Mode</span><span>${lasting ? `Lasting cover, ${p.build.width} × ${p.build.height}` : 'Untouched original'}</span></div>
+    <div class="sumrow"><span>Mode</span><span>${MODE[p.settings.mode]}${lasting ? `, ${p.build.width} × ${p.build.height}` : ''}</span></div>
     <div class="sumrow"><span>Caption</span><span>${cap ? esc(cap) : 'None'}</span></div>
-    <p class="sub">One message goes to one chat, from +${esc(S.data.wa.me)}. iPhone recipients will see their phone's own frame after download.</p>`;
+    <p class="sub">One message goes to one chat, from +${esc(S.data.wa.me)}. ${p.settings.mode === 'universal' ? 'This mode is experimental. Check the result on the recipient phone.' : "iPhone recipients will see their phone's own frame after download."}</p>`;
   openSheet('sheetConfirm');
 });
 $('#btnConfirm').addEventListener('click', run(async () => {
