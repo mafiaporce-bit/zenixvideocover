@@ -1,0 +1,21 @@
+{
+  "name": "zenix-videocover-android",
+  "version": "0.5.0",
+  "description": "Android app shell for ZENIX VideoCover (Capacitor + embedded Node.js)",
+  "scripts": {
+    "build:engine": "node scripts/build-node.mjs",
+    "sync": "npx cap sync android"
+  },
+  "author": "JPSums",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capawesome/capacitor-nodejs": "^0.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}

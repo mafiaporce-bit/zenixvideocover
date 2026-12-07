@@ -10,11 +10,12 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
-import { probeVideo, sha256File, makeInlineThumb, buildCoverVideo, targetSize, normalizeCover } from './lib/media.mjs';
+import { spawn, execFile } from 'node:child_process';
+import { probeVideo, sha256File, makeInlineThumb, buildCoverVideo, targetSize, normalizeCover, ffmpegPath } from './lib/media.mjs';
 import { WhatsApp } from './lib/wa.mjs';
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
+const APP = process.env.ZVC_APP === 'android' ? 'android' : 'pc'; // 'android' = running inside the APK
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.ZVC_DATA || path.join(ROOT, 'data');
 const PROJECTS = path.join(DATA, 'projects');
@@ -133,6 +134,7 @@ function projectView(p) {
 }
 const stateView = () => ({
   version: VERSION,
+  app: APP,
   wa: wa.state,
   busy: { building, sending },
   projects: [...projects.values()].sort((a, b) => b.updatedAt - a.updatedAt).map(projectView),
@@ -243,6 +245,23 @@ function startSend(p, body) {
   return entry;
 }
 
+// ---------- diagnostics (for support screenshots) ----------
+async function diagnostics() {
+  const bin = await ffmpegPath().catch((e) => `error: ${e.message}`);
+  const ffmpeg = await new Promise((resolve) => {
+    execFile(bin, ['-version'], { timeout: 10000 }, (e, stdout, stderr) => resolve(e ? `FAILED: ${e.code ?? ''} ${e.message}`.slice(0, 300) : String(stdout || stderr).split('\n')[0].slice(0, 120)));
+  });
+  let writable = 'yes';
+  try { const f = path.join(TMP, 'write-test'); await fsp.writeFile(f, 'x'); await fsp.rm(f); } catch (e) { writable = `NO: ${e.message}`; }
+  return {
+    version: VERSION, app: APP, node: process.version, platform: `${process.platform} ${process.arch}`,
+    webAssembly: typeof WebAssembly === 'object' ? 'yes' : 'NO', ffmpegPath: bin, ffmpeg,
+    dataFolderWritable: writable, tempFolder: os.tmpdir(),
+    whatsapp: wa.state.status, whatsappError: wa.state.error, savedLogin: wa.state.hasSession ? 'yes' : 'no',
+    projects: projects.size, memoryMB: Math.round(process.memoryUsage().rss / 1048576), upMinutes: Math.round(process.uptime() / 60),
+  };
+}
+
 // ---------- router ----------
 const INDEX = path.join(ROOT, 'public', 'index.html');
 
@@ -275,6 +294,7 @@ async function handle(req, res) {
   if (!authed(req)) throw new HttpError(401, 'Enter the PIN shown in the app window on the computer.');
 
   if (route === 'GET /api/state') return json(res, 200, stateView());
+  if (route === 'GET /api/diag') return json(res, 200, await diagnostics());
 
   if (route === 'POST /api/wa/connect') {
     const { pair } = await readJson(req);

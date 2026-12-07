@@ -1,0 +1,82 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android-app/**'
+      - 'server.mjs'
+      - 'lib/**'
+      - 'public/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build the APK
+        env:
+          ZVC_KEYSTORE_B64: ${{ secrets.ZVC_KEYSTORE_B64 }}
+          ZVC_KEYSTORE_PASSWORD: ${{ secrets.ZVC_KEYSTORE_PASSWORD }}
+        run: |
+          set -o pipefail
+          bash android-app/scripts/ci-build.sh 2>&1 | tee build.log
+
+      - name: Publish the APK as a release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="apk-v${VERSION}-b${{ github.run_number }}"
+          gh release create "$TAG" out/*.apk --latest \
+            --title "ZENIX VideoCover ${VERSION} (build ${{ github.run_number }})" \
+            --notes "Android APK built from commit ${GITHUB_SHA::7}. Install on an arm64 Android phone. Uses Baileys (unofficial): use a secondary WhatsApp number."
+          echo "$TAG" > release-tag.txt
+
+      # Lets the build be checked without opening the Actions page: a small status + log on the ci-logs branch.
+      - name: Report the result
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir ci-report && cd ci-report
+          {
+            echo "status: ${{ job.status }}"
+            echo "run: ${{ github.run_number }}"
+            echo "commit: ${GITHUB_SHA}"
+            echo "time: $(date -u +%FT%TZ)"
+            [ -f ../release-tag.txt ] && echo "tag: $(cat ../release-tag.txt)"
+            [ -f ../signing.txt ] && cat ../signing.txt
+            for f in ../out/*.apk; do [ -f "$f" ] && echo "apk: $(basename "$f") $(stat -c %s "$f") bytes sha256 $(sha256sum "$f" | cut -d' ' -f1)"; done
+            true
+          } > status.txt
+          [ -f ../build.log ] && tail -n 600 ../build.log > build-log-tail.txt || echo "no build log" > build-log-tail.txt
+          [ -f ../build.log ] && grep -n -i -E "error|FAILED|exception|what went wrong" ../build.log | head -n 200 > build-errors.txt || true
+          git init -q
+          git checkout -q -b ci-logs
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "CI run ${{ github.run_number }}: ${{ job.status }}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-logs

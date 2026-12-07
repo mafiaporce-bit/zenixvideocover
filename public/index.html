@@ -32,7 +32,8 @@
 [hidden]{display:none!important}
 html{background:var(--ink);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ink);color:var(--text);font:400 15px/1.5 var(--body);min-height:100dvh;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  --sat:var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
@@ -40,7 +41,7 @@ h1,h2,h3,p{margin:0}
 
 /* top bar */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:14px 18px;background:rgba(11,11,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
+  padding:calc(14px + var(--sat)) 18px 14px;background:rgba(11,11,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand svg{flex:none}
 .word{font-family:var(--display);font-size:20px;letter-spacing:.04em;white-space:nowrap}
@@ -63,7 +64,7 @@ h1,h2,h3,p{margin:0}
 .layout{display:grid;gap:18px;padding:18px;max-width:1180px;margin:0 auto}
 @media (min-width:920px){
   .layout{grid-template-columns:minmax(0,1fr) 400px;align-items:start;gap:28px;padding:28px}
-  .stage{order:2;position:sticky;top:92px}
+  .stage{order:2;position:sticky;top:calc(92px + var(--sat))}
   .flow{order:1}
 }
 @media (max-width:919px){.layout.empty .stage{order:2}}
@@ -196,7 +197,7 @@ footer{padding:26px 18px 40px;text-align:center;color:var(--muted);font-size:12.
 
 /* editor */
 .editor{position:fixed;inset:0;z-index:40;background:var(--ink);display:grid;grid-template-rows:auto 1fr;animation:fade .2s ease both}
-.ed-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line-soft)}
+.ed-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + var(--sat)) 14px 10px;border-bottom:1px solid var(--line-soft)}
 .ed-top h2{font-family:var(--display);font-weight:400;font-size:19px}
 .ed-body{display:grid;grid-template-rows:auto 1fr;min-height:0}
 .ed-canvas{padding:14px;display:grid;gap:10px;justify-items:center;background:#060606}
@@ -235,7 +236,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
   <button class="pill" id="waPill" type="button"><span class="dot"></span><span id="waPillText">Checking</span></button>
 </header>
 
-<div class="offline" id="offline" hidden>The app on the computer is not running. Open <strong>start.bat</strong> in the app folder, then reload this page.</div>
+<div class="offline" id="offline" hidden></div>
 
 <main class="layout">
   <section class="stage" aria-label="Message preview">
@@ -319,6 +320,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
 <footer>
   <div id="lanInfo"></div>
   <div>ZENIX VideoCover <span id="ver"></span>. Uses Baileys, which is unofficial and not made by WhatsApp.</div>
+  <div><button class="btn quiet" id="btnDiag" type="button">Diagnostics</button></div>
   <div>Copyright © 2026 Zenix_dev@company. All rights reserved. Developed by JPSums</div>
 </footer>
 
@@ -326,7 +328,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
 <div class="sheet" id="sheetConn" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="connTitle">
   <div class="row" style="justify-content:space-between"><h2 id="connTitle">WhatsApp connection</h2><button class="btn quiet" data-close type="button">Close</button></div>
   <div id="connBody" style="display:grid;gap:14px"></div>
-  <p class="sub">Your login is saved only in the <strong>auth_session</strong> folder on this computer. The app never asks for your password or OTP and sends nothing to any other service.</p>
+  <p class="sub" id="connPrivacy"></p>
 </div></div>
 
 <!-- confirm sheet -->
@@ -334,6 +336,13 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
   <h2 id="cfTitle">Send this message?</h2>
   <div id="cfBody" style="display:grid;gap:10px"></div>
   <div class="row"><button class="btn grow" data-close type="button">Cancel</button><button class="btn gold grow" id="btnConfirm" type="button">Send now</button></div>
+</div></div>
+
+<!-- diagnostics sheet -->
+<div class="sheet" id="sheetDiag" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="diagTitle">
+  <div class="row" style="justify-content:space-between"><h2 id="diagTitle">Diagnostics</h2><button class="btn quiet" data-close type="button">Close</button></div>
+  <p class="sub">If something does not work, send a screenshot of this.</p>
+  <div id="diagBody" style="display:grid;gap:6px;font-size:13px"></div>
 </div></div>
 
 <!-- phone PIN sheet -->
@@ -380,6 +389,7 @@ const S = {
   frames: {}, playing: false, upload: null, designs: {}, sig: {},
 };
 const P = () => S.data?.projects.find((p) => p.id === S.pid) || null;
+const DEVICE = () => (S.data?.app === 'android' ? 'phone' : 'computer');
 
 const fmtBytes = (b) => (b >= 1048576 ? (b / 1048576).toFixed(b >= 104857600 ? 0 : 2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 const fmtDur = (s) => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -439,11 +449,15 @@ async function poll() {
     if (r.status === 401) { openSheet('sheetPin'); return; }
     if (!r.ok) throw new Error();
     S.data = await r.json();
+    if (store.get('app', null) !== S.data.app) store.set('app', S.data.app);
     $('#offline').hidden = true;
     if (!$('#sheetPin').hidden) closeSheet('sheetPin');
     if (!P()) { const next = S.data.projects[0]?.id || null; if (next !== S.pid) { S.pid = next; store.set('pid', S.pid); onProjectSwitch(); } }
     render();
-  } catch { $('#offline').hidden = false; }
+  } catch {
+    $('#offline').innerHTML = store.get('app', 'pc') === 'android' ? 'The app engine stopped. Close the app completely and open it again.' : 'The app on the computer is not running. Open <strong>start.bat</strong> in the app folder, then reload this page.';
+    $('#offline').hidden = false;
+  }
 }
 
 // ---------- frames from the video (for the preview) ----------
@@ -477,6 +491,7 @@ function render() {
   renderWa(); renderVideo(); renderCover(); renderQuality(); renderSend(); renderStage(); renderLists();
   $('#ver').textContent = S.data.version;
   $('#lanInfo').textContent = S.data.lan.enabled && S.data.lan.urls.length ? 'On your phone (same Wi-Fi): ' + S.data.lan.urls.join(' or ') : '';
+  document.body.dataset.app = S.data.app;
 }
 function setHtml(id, html) { if (S.sig[id] === html) return false; S.sig[id] = html; $('#' + id).innerHTML = html; return true; }
 
@@ -490,9 +505,10 @@ function renderWa() {
 
 function renderConn() {
   const w = S.data.wa; let h = '';
+  $('#connPrivacy').innerHTML = S.data.app === 'android' ? 'Your login is saved only inside this app on this phone. The app never asks for your password or OTP and sends nothing to any other service.' : 'Your login is saved only in the <strong>auth_session</strong> folder on this computer. The app never asks for your password or OTP and sends nothing to any other service.';
   if (w.status === 'connected') {
     h = `<p><strong>Connected as +${esc(w.me)}.</strong></p>
-      <p class="sub">This computer is a linked device on that WhatsApp account. You can also remove it on the phone under Linked devices.</p>
+      <p class="sub">This ${DEVICE() === 'phone' ? 'app' : 'computer'} is a linked device on that WhatsApp account. You can also remove it in WhatsApp under Linked devices.</p>
       <button class="btn danger block" id="btnLogout" type="button">Disconnect and delete saved login</button>`;
   } else if (w.status === 'connecting') {
     h = `<p>Connecting to WhatsApp…</p><div class="bar"><i style="width:60%"></i></div>`;
@@ -502,23 +518,28 @@ function renderConn() {
       <p class="sub">Do not share this code. Anyone who scans it can link to that account.</p>`;
   } else if (w.status === 'qr' && w.pairingCode) {
     h = `<div class="code">${esc(w.pairingCode)}</div>
-      <ol class="steps"><li>On the secondary phone, open WhatsApp.</li><li>Open Linked devices, then Link a device.</li><li>Choose Link with phone number instead, and enter this code.</li></ol>`;
+      <ol class="steps"><li>Open the secondary WhatsApp${S.data.app === 'android' ? ' (you can switch apps, this one keeps running)' : ''}.</li><li>Open Linked devices, then Link a device.</li><li>Choose Link with phone number instead, and enter this code.</li></ol>
+      <button class="btn block" id="btnCopyCode" type="button">Copy the code</button>`;
   } else {
     const ack = store.get('ack', false);
     h = `${w.error ? `<p class="err">${esc(w.error)}</p>` : ''}
       <div class="warn"><strong>Read this first.</strong> This app connects through Baileys, an unofficial tool that is not made or approved by WhatsApp. The linked account could be restricted or banned. Use a secondary number, never your main one. The app does not try to avoid bans and sends one message at a time.</div>
       <label class="switch"><input type="checkbox" id="ack" ${ack ? 'checked' : ''}><span>I understand, and I'm using a secondary number</span></label>
-      <button class="btn gold block" id="btnQr" type="button" ${ack ? '' : 'disabled'}>Show QR code</button>
+      ${S.data.app === 'android' ? `<div class="field"><label for="pairNum">Link with a pairing code (for a WhatsApp on this same phone)</label>
+        <div class="row"><input class="in grow" id="pairNum" inputmode="tel" placeholder="The secondary number, e.g. 971501234567"><button class="btn gold" id="btnPair" type="button" ${ack ? '' : 'disabled'}>Get code</button></div></div>
+      <button class="btn block" id="btnQr" type="button" ${ack ? '' : 'disabled'}>Show a QR code (to scan with another phone)</button>`
+      : `<button class="btn gold block" id="btnQr" type="button" ${ack ? '' : 'disabled'}>Show QR code</button>
       <div class="field"><label for="pairNum">Or link with a pairing code (when you can't scan)</label>
-        <div class="row"><input class="in grow" id="pairNum" inputmode="tel" placeholder="The secondary number, e.g. 971501234567"><button class="btn" id="btnPair" type="button" ${ack ? '' : 'disabled'}>Get code</button></div></div>`;
+        <div class="row"><input class="in grow" id="pairNum" inputmode="tel" placeholder="The secondary number, e.g. 971501234567"><button class="btn" id="btnPair" type="button" ${ack ? '' : 'disabled'}>Get code</button></div></div>`}`;
   }
   if (!setHtml('connBody', h)) return;
   $('#ack')?.addEventListener('change', (e) => { store.set('ack', e.target.checked); S.sig.connBody = null; renderConn(); });
   $('#btnQr')?.addEventListener('click', run(async () => { await api('POST', '/api/wa/connect', {}); await poll(); }));
   $('#btnPair')?.addEventListener('click', run(async () => { await api('POST', '/api/wa/connect', { pair: $('#pairNum').value.trim() }); await poll(); }));
+  $('#btnCopyCode')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(w.pairingCode); toast('Code copied.'); } catch { toast('Copy did not work. Type the code by hand.', true); } });
   $('#btnLogout')?.addEventListener('click', run(async () => {
     const r = await api('POST', '/api/wa/logout', {});
-    toast(r.unlinked ? 'Disconnected. The saved login was deleted.' : 'Saved login deleted. Also remove this computer under Linked devices on the phone.');
+    toast(r.unlinked ? 'Disconnected. The saved login was deleted.' : 'Saved login deleted. Also remove it in WhatsApp under Linked devices.');
     await poll();
   }));
 }
@@ -614,7 +635,7 @@ function renderSend() {
   if (p && p.cover) {
     const lasting = p.settings.mode !== 'untouched', b = p.build;
     if (!lasting) h = `<div class="checks"><span>${ICON.tick}Your original file, ${fmtBytes(p.video.bytes)}, sent unchanged.</span><span class="sub">Fingerprint (SHA-256): ${esc(p.video.sha256.slice(0, 12))}…${esc(p.video.sha256.slice(-8))}. The app checks this again right before sending.</span></div>`;
-    else if (b?.status === 'building') h = `<div style="display:grid;gap:8px"><p class="lbl">Preparing the video ${b.percent || 0}%</p><div class="bar"><i style="width:${b.percent || 0}%"></i></div><p class="sub">Large or 4K videos take a few minutes. Keep the app window open.</p></div>`;
+    else if (b?.status === 'building') h = `<div style="display:grid;gap:8px"><p class="lbl">Preparing the video ${b.percent || 0}%</p><div class="bar"><i style="width:${b.percent || 0}%"></i></div><p class="sub">Large or 4K videos take a few minutes. Keep the app open.</p></div>`;
     else if (b?.status === 'ready' && b.current) h = `<div class="checks">
         <span>${ICON.tick}Prepared file: ${fmtBytes(b.bytes)}, ${b.width} × ${b.height}.</span>
         ${b.mode === 'universal' ? `<span>${ICON.tick}Cover is the first frame, on screen for ${b.checks.coverMs < 1 ? (b.checks.coverMs / 1000).toFixed(5) + ' s' : (b.checks.coverMs / 1000).toFixed(3) + ' s'}.</span>
@@ -761,6 +782,12 @@ function openConn() { openSheet('sheetConn'); S.sig.connBody = null; renderConn(
 $('#waPill').addEventListener('click', openConn);
 $('#btnPin').addEventListener('click', run(async () => { await api('POST', '/api/pin', { pin: $('#pinIn').value.trim() }); closeSheet('sheetPin'); $('#pinIn').value = ''; await poll(); }));
 $('#pinIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnPin').click(); });
+
+$('#btnDiag').addEventListener('click', run(async () => {
+  $('#diagBody').textContent = 'Checking…'; openSheet('sheetDiag');
+  const d = await api('GET', '/api/diag');
+  $('#diagBody').innerHTML = Object.entries(d).map(([k, v]) => `<div class="sumrow" style="grid-template-columns:130px 1fr"><span>${esc(k)}</span><span>${esc(v === null ? 'none' : v)}</span></div>`).join('');
+}));
 
 // ---------- cover editor ----------
 const FONTS = [

@@ -1,0 +1,26 @@
+{
+  "appId": "com.jpsums.zenixvideocover",
+  "appName": "ZENIX VideoCover",
+  "webDir": "www",
+  "backgroundColor": "#0b0b0c",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true,
+    "allowNavigation": [
+      "127.0.0.1"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0b0b0c"
+  },
+  "plugins": {
+    "Nodejs": {
+      "nodeDir": "nodejs",
+      "startMode": "auto"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
