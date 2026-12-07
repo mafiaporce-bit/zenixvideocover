@@ -14,14 +14,25 @@ cd "$ROOT/android-app"
 npm ci --ignore-scripts --no-audit --no-fund
 node scripts/build-node.mjs
 
-echo "== 3/5 video tool (static FFmpeg for arm64, GPLv3, from the @ffmpeg-installer/linux-arm64 npm package)"
+echo "== 3/5 video tool (FFmpeg + x264 built for Android, GPL)"
 JNI="$ROOT/android-app/android/app/src/main/jniLibs/arm64-v8a"
+FF="$ROOT/android-app/.cache/ffmpeg-android"
 mkdir -p "$JNI"
-T="$(mktemp -d)"
-( cd "$T" && npm pack @ffmpeg-installer/linux-arm64@4.1.4 --silent >/dev/null && tar xzf ./*.tgz )
-echo "115a825e246078acf820ea2afcaf1b3ff87f1b93f7035ecad38d3223cca55297  $T/package/ffmpeg" | sha256sum -c -
-cp "$T/package/ffmpeg" "$JNI/libffmpeg.so"
+if [ -f "$FF/libffmpeg.so" ]; then
+  echo "using the cached build: $(cat "$FF/ffmpeg-build.txt" 2>/dev/null)"
+else
+  bash "$ROOT/android-app/scripts/build-ffmpeg-android.sh" "$FF"
+fi
+cp "$FF/libffmpeg.so" "$JNI/libffmpeg.so"
 chmod 755 "$JNI/libffmpeg.so"
+echo "tool: $(cat "$FF/ffmpeg-build.txt") $(stat -c %s "$JNI/libffmpeg.so") bytes" | tee "$ROOT/tool.txt"
+
+echo "== 3b/5 try the engine with this tool under an ARM emulator"
+if command -v qemu-aarch64-static >/dev/null 2>&1; then
+  node scripts/ci-smoke.mjs "$JNI/libffmpeg.so" || true
+else
+  echo "smoke: SKIPPED (no qemu)" | tee "$ROOT/smoke.txt"
+fi
 
 echo "== 4/5 capacitor sync"
 npx cap sync android

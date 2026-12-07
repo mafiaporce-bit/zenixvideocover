@@ -50,7 +50,7 @@ The `android-app/` folder wraps the same engine in an Android app, so no compute
 
 * **Capacitor 8** app shell with a WebView.
 * **Node.js 24 inside the app** ([@capawesome/capacitor-nodejs](https://capawesome.io/docs/sdks/capacitor/nodejs/)), running `server.mjs` bundled into one file.
-* **FFmpeg for arm64** (a static build, GPLv3, from the `@ffmpeg-installer/linux-arm64` npm package), started as a separate program.
+* **FFmpeg + x264 built for Android** with the NDK (`android-app/scripts/build-ffmpeg-android.sh`, GPL), started as a separate program. A ready-made Linux build did not run on a real phone.
 * A small foreground service keeps the engine alive while you switch to WhatsApp to enter a pairing code.
 
 GitHub Actions builds the APK on every push (`.github/workflows/android-apk.yml`) and publishes it under **Releases**.

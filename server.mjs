@@ -14,7 +14,7 @@ import { spawn, execFile } from 'node:child_process';
 import { probeVideo, sha256File, makeInlineThumb, buildCoverVideo, targetSize, normalizeCover, ffmpegPath } from './lib/media.mjs';
 import { WhatsApp } from './lib/wa.mjs';
 
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 const APP = process.env.ZVC_APP === 'android' ? 'android' : 'pc'; // 'android' = running inside the APK
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.ZVC_DATA || path.join(ROOT, 'data');
@@ -249,7 +249,7 @@ function startSend(p, body) {
 async function diagnostics() {
   const bin = await ffmpegPath().catch((e) => `error: ${e.message}`);
   const ffmpeg = await new Promise((resolve) => {
-    execFile(bin, ['-version'], { timeout: 10000 }, (e, stdout, stderr) => resolve(e ? `FAILED: ${e.code ?? ''} ${e.message}`.slice(0, 300) : String(stdout || stderr).split('\n')[0].slice(0, 120)));
+    execFile(bin, ['-version'], { timeout: 10000 }, (e, stdout, stderr) => resolve(e ? `FAILED: code=${e.code ?? 'none'} signal=${e.signal ?? 'none'} ${String(stderr || '').trim().slice(-160)}`.slice(0, 300) : String(stdout || stderr).split('\n')[0].slice(0, 120)));
   });
   let writable = 'yes';
   try { const f = path.join(TMP, 'write-test'); await fsp.writeFile(f, 'x'); await fsp.rm(f); } catch (e) { writable = `NO: ${e.message}`; }

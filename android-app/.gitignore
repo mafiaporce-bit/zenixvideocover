@@ -3,3 +3,5 @@ node_modules/
 www/nodejs/
 # downloaded in CI (see scripts/ci-build.sh)
 android/app/src/main/jniLibs/
+# video tool built in CI (see scripts/build-ffmpeg-android.sh)
+.cache/
