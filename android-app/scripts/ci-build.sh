@@ -28,8 +28,9 @@ chmod 755 "$JNI/libffmpeg.so"
 echo "tool: $(cat "$FF/ffmpeg-build.txt") $(stat -c %s "$JNI/libffmpeg.so") bytes" | tee "$ROOT/tool.txt"
 
 echo "== 3b/5 try the engine with this tool under an ARM emulator"
-if command -v qemu-aarch64-static >/dev/null 2>&1; then
-  node scripts/ci-smoke.mjs "$JNI/libffmpeg.so" || true
+QEMU="$(command -v qemu-aarch64-static || command -v qemu-aarch64 || true)"
+if [ -n "$QEMU" ]; then
+  ZVC_QEMU="$QEMU" node scripts/ci-smoke.mjs "$JNI/libffmpeg.so" || true
 else
   echo "smoke: SKIPPED (no qemu)" | tee "$ROOT/smoke.txt"
 fi

@@ -36,8 +36,13 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # Optional: only used to try the video tool before it is packaged. Never stops the build.
       - name: ARM emulator for the smoke test
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user-static
+        continue-on-error: true
+        run: |
+          (sudo apt-get update -qq || true) > apt.log 2>&1
+          sudo apt-get install -y -qq qemu-user-static >> apt.log 2>&1 || sudo apt-get install -y -qq qemu-user >> apt.log 2>&1 || true
+          (command -v qemu-aarch64-static || command -v qemu-aarch64 || echo "qemu not installed") | tee -a apt.log
 
       - name: Cache the Android video tool
         uses: actions/cache@v4
@@ -85,6 +90,7 @@ jobs:
             true
           } > status.txt
           [ -f ../build.log ] && tail -n 600 ../build.log > build-log-tail.txt || echo "no build log" > build-log-tail.txt
+          [ -f ../apt.log ] && tail -n 40 ../apt.log > apt-log-tail.txt || true
           [ -f ../build.log ] && grep -n -i -E "error|FAILED|exception|what went wrong" ../build.log | head -n 200 > build-errors.txt || true
           git init -q
           git checkout -q -b ci-logs

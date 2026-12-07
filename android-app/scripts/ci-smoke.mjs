@@ -19,7 +19,7 @@ let engine; let pass = false;
 try {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zvc-smoke-'));
   const wrapper = path.join(tmp, 'ffmpeg-under-qemu.sh');
-  fs.writeFileSync(wrapper, `#!/bin/sh\nexec qemu-aarch64-static "${tool}" "$@"\n`, { mode: 0o755 });
+  fs.writeFileSync(wrapper, `#!/bin/sh\nexec "${process.env.ZVC_QEMU || 'qemu-aarch64-static'}" "${tool}" "$@"\n`, { mode: 0o755 });
   engine = spawn(process.execPath, [path.join(here, '..', 'www', 'nodejs', 'index.js')], { env: { ...process.env, ZVC_HOME: tmp, ZVC_FFMPEG: wrapper }, stdio: 'ignore' });
 
   let diag;
