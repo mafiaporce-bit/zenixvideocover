@@ -29,14 +29,18 @@
 <script>
 // The engine (Node.js inside the app) serves the real interface on this phone only.
 var APP = 'http://127.0.0.1:3210/';
-var started = Date.now(), done = false;
+var started = Date.now(), done = false, blind = false;
+function go() { if (done) return; done = true; location.replace(APP); }
 function check() {
   if (done) return;
-  fetch(APP + 'api/boot?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(function () {
-    done = true; location.replace(APP);
-  }).catch(function () {
+  // Two independent ways to see that the engine answers.
+  var img = new Image(); img.onload = go; img.src = APP + 'boot.png?t=' + Date.now();
+  fetch(APP + 'boot.png?f=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(go).catch(function () {
+    if (done) return;
     var s = (Date.now() - started) / 1000;
     if (s > 8) document.getElementById('msg').textContent = 'Starting the app engine… the first start after installing takes longer.';
+    // If this page is simply not allowed to check, open the app anyway once.
+    if (s > 25 && !blind && !sessionStorage.getItem('zvcBlind')) { blind = true; sessionStorage.setItem('zvcBlind', '1'); return go(); }
     if (s > 90) {
       document.getElementById('msg').textContent = 'The engine did not start. Close the app completely, then open it again. If it keeps happening, send a screenshot of this screen.';
       document.getElementById('bar').hidden = true; document.getElementById('retry').hidden = false; return;

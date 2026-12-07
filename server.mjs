@@ -274,6 +274,11 @@ async function handle(req, res) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
     return fs.createReadStream(INDEX).pipe(res);
   }
+  if (route === 'GET /boot.png') { // lets the Android launcher see that the engine is up
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+    res.writeHead(200, { 'content-type': 'image/png', 'content-length': png.length, 'cache-control': 'no-store' });
+    return res.end(png);
+  }
   if (!url.pathname.startsWith('/api/')) throw new HttpError(404, 'Not found.');
   // Blocks other websites from driving this app through your browser.
   if (req.method !== 'GET' && req.headers['x-zvc'] !== '1') throw new HttpError(403, 'Blocked.');

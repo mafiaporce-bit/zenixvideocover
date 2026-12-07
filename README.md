@@ -44,6 +44,22 @@ The cover is also the only keyframe in the first 10 seconds, so a thumbnail make
 
 **Not yet tested on real phones.** Send one to an iPhone and an Android phone before relying on it. In this mode the cover is part of the video, even if nobody can see it.
 
+## Android app (APK, experimental)
+
+The `android-app/` folder wraps the same engine in an Android app, so no computer is needed:
+
+* **Capacitor 8** app shell with a WebView.
+* **Node.js 24 inside the app** ([@capawesome/capacitor-nodejs](https://capawesome.io/docs/sdks/capacitor/nodejs/)), running `server.mjs` bundled into one file.
+* **FFmpeg for arm64** (a static build, GPLv3, from the `@ffmpeg-installer/linux-arm64` npm package), started as a separate program.
+* A small foreground service keeps the engine alive while you switch to WhatsApp to enter a pairing code.
+
+GitHub Actions builds the APK on every push (`.github/workflows/android-apk.yml`) and publishes it under **Releases**.
+Open the latest release on the phone, download the `.apk` and install it. Works on 64-bit ARM phones (all recent Samsung phones).
+
+**Signing:** the signing key is not stored in this repository. Without the secrets `ZVC_KEYSTORE_B64` and `ZVC_KEYSTORE_PASSWORD`, each build is signed with a temporary key, so a newer APK cannot install over an older one (uninstall first, which also removes the WhatsApp link).
+
+**If something does not work in the app:** tap **Diagnostics** at the bottom and send a screenshot.
+
 ## Start it (Windows)
 
 1. Install **Node.js LTS** from https://nodejs.org (once).
@@ -91,6 +107,6 @@ Open the address on a phone on the same Wi-Fi and enter the PIN. Allow the app t
 * WhatsApp may refuse very large files or apply its own compression.
 * 10-bit / HDR videos are converted to standard 8-bit colour.
 * The cover design (text and logo layers) is kept until you reload the page; the saved cover image is kept for good.
-* An Android APK (no computer needed) is planned as Part 2B.
+* The Android APK is a first test build. WhatsApp linking and the video tool still need confirming on a real phone.
 
 Copyright © 2026 Zenix_dev@company. All rights reserved. Developed by JPSums
