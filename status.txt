@@ -1,0 +1,15 @@
+status: success
+run: 5
+commit: d53d7ade99fa65021cd0299e7361db575259f3a5
+time: 2026-12-07T18:37:50Z
+tag: apk-v0.5.1-b5
+signing: temporary key for this build only (a newer build cannot install over it)
+tool: n7.1.1 x264@31e19f92 ndk=30.0.16248370 api=24 static 21393608 bytes
+engine: 0.5.1 app=android node=v22.23.5
+tool: ffmpeg version n7.1.1 Copyright (c) 2000-2025 the FFmpeg developers
+import: 320x180 24/1 fps 1.5s h264/aac
+prepare universal/micro: OK 82678 bytes {"coverIsFirstFrame":true,"footageFollows":true,"coverMs":0.011,"firstVsCover":1,"secondVsOriginal":0.98}
+prepare universal/frame: OK 82834 bytes {"coverIsFirstFrame":true,"footageFollows":true,"coverMs":41.667,"firstVsCover":1,"secondVsOriginal":0.98}
+prepare lasting: OK 82914 bytes {"editList":true,"startsOnFootage":true,"coverIsFrame0":true,"playedVsOriginal":4.17,"hiddenVsCover":1}
+smoke: PASS
+apk: ZENIX-VideoCover-v0.5.1-b5.apk 56712010 bytes sha256 f684202720e9be04584a9129ac4b32084e4deb40159efcdba0bd30f3e38bebfb

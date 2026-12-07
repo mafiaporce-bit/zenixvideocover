@@ -1,0 +1,600 @@
+1 warning generated.
+libavcodec/v308enc.c:81:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+   81 |     .p.pix_fmts   = (const enum AVPixelFormat[]){ AV_PIX_FMT_YUV444P, AV_PIX_FMT_NONE },
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+1 warning generated.
+libavcodec/v410enc.c:85:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+   85 |     .p.pix_fmts   = (const enum AVPixelFormat[]){ AV_PIX_FMT_YUV444P10, AV_PIX_FMT_NONE },
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+libavcodec/vbnenc.c:164:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+  164 |     .p.pix_fmts     = (const enum AVPixelFormat[]) {
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+libavcodec/vc2enc.c:1247:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+ 1247 |     .p.pix_fmts     = allowed_pix_fmts,
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+libavcodec/vorbisdec.c:1897:8: warning: 'ch_layouts' is deprecated [-Wdeprecated-declarations]
+ 1897 |     .p.ch_layouts    = ff_vorbis_ch_layouts,
+      |        ^
+libavcodec/codec.h:240:5: note: 'ch_layouts' has been explicitly marked deprecated here
+  240 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/vorbisdec.c:1898:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+ 1898 |     .p.sample_fmts   = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_FLTP,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/vorbisenc.c:1315:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+ 1315 |     .p.sample_fmts  = (const enum AVSampleFormat[]){ AV_SAMPLE_FMT_FLTP,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+2 warnings generated.
+1 warning generated.
+libavcodec/wavarc.c:888:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+  888 |     .p.sample_fmts    = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_U8P,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/wavpackenc.c:2983:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+ 2983 |     .p.sample_fmts  = (const enum AVSampleFormat[]){ AV_SAMPLE_FMT_U8P,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+libavcodec/wbmpenc.c:86:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+   86 |     .p.pix_fmts     = (const enum AVPixelFormat[]){
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+1 warning generated.
+libavcodec/wmadec.c:1018:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+ 1018 |     .p.sample_fmts  = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_FLTP,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/wmadec.c:1035:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+ 1035 |     .p.sample_fmts  = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_FLTP,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/wmaenc.c:449:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+  449 |     .p.sample_fmts  = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_FLTP,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/wmaenc.c:465:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+  465 |     .p.sample_fmts  = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_FLTP,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/wmalosslessdec.c:1344:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+ 1344 |     .p.sample_fmts  = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_S16P,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+2 warnings generated.
+2 warnings generated.
+libavcodec/wmaprodec.c:2109:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+ 2109 |     .p.sample_fmts  = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_FLTP,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/wmaprodec.c:2129:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+ 2129 |     .p.sample_fmts  = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_FLTP,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/wmaprodec.c:2149:8: warning: 'sample_fmts' is deprecated [-Wdeprecated-declarations]
+ 2149 |     .p.sample_fmts  = (const enum AVSampleFormat[]) { AV_SAMPLE_FMT_FLTP,
+      |        ^
+libavcodec/codec.h:218:5: note: 'sample_fmts' has been explicitly marked deprecated here
+  218 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+3 warnings generated.
+libavcodec/wmv2enc.c:253:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+  253 |     .p.pix_fmts     = (const enum AVPixelFormat[]) { AV_PIX_FMT_YUV420P,
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+libavcodec/xbmenc.c:96:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+   96 |     .p.pix_fmts   = (const enum AVPixelFormat[]) { AV_PIX_FMT_MONOWHITE,
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+libavcodec/xfaceenc.c:220:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+  220 |     .p.pix_fmts     = (const enum AVPixelFormat[]) { AV_PIX_FMT_MONOWHITE, AV_PIX_FMT_NONE },
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+libavcodec/y41penc.c:88:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+   88 |     .p.pix_fmts   = (const enum AVPixelFormat[]) { AV_PIX_FMT_YUV411P,
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+libavcodec/xwdenc.c:222:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+  222 |     .p.pix_fmts     = (const enum AVPixelFormat[]) { AV_PIX_FMT_BGRA,
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+1 warning generated.
+libavcodec/yuv4enc.c:79:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+   79 |     .p.pix_fmts     = (const enum AVPixelFormat[]){ AV_PIX_FMT_YUV420P, AV_PIX_FMT_NONE },
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+libavcodec/zmbvenc.c:423:8: warning: 'pix_fmts' is deprecated [-Wdeprecated-declarations]
+  423 |     .p.pix_fmts     = (const enum AVPixelFormat[]) { AV_PIX_FMT_PAL8,
+      |        ^
+libavcodec/codec.h:214:5: note: 'pix_fmts' has been explicitly marked deprecated here
+  214 |     attribute_deprecated
+      |     ^
+./libavutil/attributes.h:100:49: note: expanded from macro 'attribute_deprecated'
+  100 | #    define attribute_deprecated __attribute__((deprecated))
+      |                                                 ^
+1 warning generated.
+libswresample/options.c:111:144: warning: implicit conversion from 'long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  110 | {"first_pts"            , "Assume the first pts should be this value (in samples)."
+      | ~
+  111 |                                                         , OFFSET(firstpts_in_samples), AV_OPT_TYPE_INT64 ,{.i64=AV_NOPTS_VALUE    }, INT64_MIN,INT64_MAX, PARAM },
+      |                                                                                                                                                ^~~~~~~~~
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/stdint.h:191:27: note: expanded from macro 'INT64_MAX'
+  191 | #define INT64_MAX        (INT64_C(9223372036854775807))
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/stdint.h:144:27: note: expanded from macro 'INT64_C'
+  144 | #  define INT64_C(c)      c ## L
+      |                           ^~~~~~
+<scratch space>:145:1: note: expanded from here
+  145 | 9223372036854775807L
+      | ^~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+libavutil/cpu.c:120:76: warning: implicit conversion from 'long' to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+  120 |         { "flags"   , NULL, 0, AV_OPT_TYPE_FLAGS, { .i64 = 0 }, INT64_MIN, INT64_MAX, .unit = "flags" },
+      |         ~                                                                  ^~~~~~~~~
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/stdint.h:191:27: note: expanded from macro 'INT64_MAX'
+  191 | #define INT64_MAX        (INT64_C(9223372036854775807))
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/stdint.h:144:27: note: expanded from macro 'INT64_C'
+  144 | #  define INT64_C(c)      c ## L
+      |                           ^~~~~~
+<scratch space>:203:1: note: expanded from here
+  203 | 9223372036854775807L
+      | ^~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+libavutil/eval.c:249:29: warning: implicit conversion from 'unsigned long' to 'double' changes value from 18446744073709551615 to 18446744073709551616 [-Wimplicit-const-int-float-conversion]
+  249 |             return r * (1.0/UINT64_MAX);
+      |                            ~^~~~~~~~~~
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/stdint.h:196:27: note: expanded from macro 'UINT64_MAX'
+  196 | #define UINT64_MAX       (UINT64_C(18446744073709551615))
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/stdint.h:145:27: note: expanded from macro 'UINT64_C'
+  145 | #  define UINT64_C(c)     c ## UL
+      |                           ^~~~~~~
+<scratch space>:133:1: note: expanded from here
+  133 | 18446744073709551615UL
+      | ^~~~~~~~~~~~~~~~~~~~~~
+libavutil/eval.c:255:44: warning: implicit conversion from 'unsigned long' to 'double' changes value from 18446744073709551615 to 18446744073709551616 [-Wimplicit-const-int-float-conversion]
+  255 |             return min + (max - min) * r / UINT64_MAX;
+      |                                          ~ ^~~~~~~~~~
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/stdint.h:196:27: note: expanded from macro 'UINT64_MAX'
+  196 | #define UINT64_MAX       (UINT64_C(18446744073709551615))
+      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/stdint.h:145:27: note: expanded from macro 'UINT64_C'
+  145 | #  define UINT64_C(c)     c ## UL
+      |                           ^~~~~~~
+<scratch space>:134:1: note: expanded from here
+  134 | 18446744073709551615UL
+      | ^~~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+fftools/opt_common.c:229:17: warning: 'strtok' is deprecated: strtok() is not thread-safe; use strtok_r() instead [-Wdeprecated-declarations]
+  229 |     splitconf = strtok(str, "~");
+      |                 ^
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/string.h:125:20: note: 'strtok' has been explicitly marked deprecated here
+  125 |     __attribute__((__deprecated__("strtok() is not thread-safe; use strtok_r() instead")));
+      |                    ^
+fftools/opt_common.c:233:21: warning: 'strtok' is deprecated: strtok() is not thread-safe; use strtok_r() instead [-Wdeprecated-declarations]
+  233 |         splitconf = strtok(NULL, "~");
+      |                     ^
+/usr/local/lib/android/sdk/ndk/30.0.16248370/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/include/string.h:125:20: note: 'strtok' has been explicitly marked deprecated here
+  125 |     __attribute__((__deprecated__("strtok() is not thread-safe; use strtok_r() instead")));
+      |                    ^
+2 warnings generated.
+total 20908
+drwxr-xr-x 2 runner runner     4096 Dec  7 18:35 .
+drwxr-xr-x 3 runner runner     4096 Dec  7 18:32 ..
+-rw-r--r-- 1 runner runner       53 Dec  7 18:35 ffmpeg-build.txt
+-rwxr-xr-x 1 runner runner 21393608 Dec  7 18:35 libffmpeg.so
+/home/runner/work/zenixvideocover/zenixvideocover/android-app/.cache/ffmpeg-android/libffmpeg.so: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, for Android 37, stripped
+== ffmpeg for Android built
+tool: n7.1.1 x264@31e19f92 ndk=30.0.16248370 api=24 static 21393608 bytes
+== 3b/5 try the engine with this tool under an ARM emulator
+engine: 0.5.1 app=android node=v22.23.5
+tool: ffmpeg version n7.1.1 Copyright (c) 2000-2025 the FFmpeg developers
+import: 320x180 24/1 fps 1.5s h264/aac
+prepare universal/micro: OK 82678 bytes {"coverIsFirstFrame":true,"footageFollows":true,"coverMs":0.011,"firstVsCover":1,"secondVsOriginal":0.98}
+prepare universal/frame: OK 82834 bytes {"coverIsFirstFrame":true,"footageFollows":true,"coverMs":41.667,"firstVsCover":1,"secondVsOriginal":0.98}
+prepare lasting: OK 82914 bytes {"editList":true,"startsOnFootage":true,"coverIsFrame0":true,"playedVsOriginal":4.17,"hiddenVsCover":1}
+smoke: PASS
+== 4/5 capacitor sync
+✔ Copying web assets from www to android/app/src/main/assets/public in 59.86ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 451.40μs
+✔ copy android in 64.69ms
+✔ Updating Android plugins in 549.80μs
+[info] Found 1 Capacitor plugin for android:
+       @capawesome/capacitor-nodejs@0.3.1
+✔ update android in 16.01ms
+[info] Sync finished in 0.091s
+== 5/5 gradle
+signing: temporary key for this build only (a newer build cannot install over it)
+-- gradle attempt 1
+Downloading https://services.gradle.org/distributions/gradle-8.14.3-all.zip
+.....................10%.....................20%......................30%.....................40%......................50%.....................60%.....................70%......................80%.....................90%......................100%
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+> Configure project :capacitor-cordova-android-plugins
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+> Configure project :capawesome-capacitor-nodejs
+Checking the license for package NDK (Side by side) 27.0.12077973 in /usr/local/lib/android/sdk/licenses
+License for package NDK (Side by side) 27.0.12077973 accepted.
+Preparing "Install NDK (Side by side) 27.0.12077973 v.27.0.12077973".
+"Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" ready.
+Installing NDK (Side by side) 27.0.12077973 in /usr/local/lib/android/sdk/ndk/27.0.12077973
+"Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" complete.
+"Install NDK (Side by side) 27.0.12077973 v.27.0.12077973" finished.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :capacitor-android:preBuild UP-TO-DATE
+> Task :capacitor-android:preReleaseBuild UP-TO-DATE
+> Task :capacitor-android:mergeReleaseJniLibFolders
+> Task :capacitor-android:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-cordova-android-plugins:preBuild UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:preReleaseBuild UP-TO-DATE
+> Task :capacitor-android:copyReleaseJniLibsProjectOnly
+> Task :capacitor-cordova-android-plugins:mergeReleaseJniLibFolders
+> Task :capacitor-cordova-android-plugins:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectOnly
+
+> Task :capawesome-capacitor-nodejs:downloadLibnode
+Downloading Node.js for Mobile Apps from https://github.com/capawesome-team/nodejs-mobile/releases/download/v24.5.0-capawesome.1/nodejs-mobile-v24.5.0-capawesome.1-android.zip...
+
+> Task :capawesome-capacitor-nodejs:preBuild UP-TO-DATE
+> Task :capawesome-capacitor-nodejs:preReleaseBuild UP-TO-DATE
+
+> Task :capawesome-capacitor-nodejs:configureCMakeRelWithDebInfo[arm64-v8a]
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+
+> Task :capawesome-capacitor-nodejs:buildCMakeRelWithDebInfo[arm64-v8a]
+> Task :capawesome-capacitor-nodejs:configureCMakeRelWithDebInfo[armeabi-v7a]
+> Task :capawesome-capacitor-nodejs:buildCMakeRelWithDebInfo[armeabi-v7a]
+> Task :capawesome-capacitor-nodejs:configureCMakeRelWithDebInfo[x86_64]
+> Task :capawesome-capacitor-nodejs:buildCMakeRelWithDebInfo[x86_64]
+> Task :capawesome-capacitor-nodejs:mergeReleaseJniLibFolders
+> Task :capacitor-android:generateReleaseResValues
+> Task :capacitor-android:generateReleaseResources
+> Task :capacitor-android:packageReleaseResources
+> Task :capacitor-android:processReleaseNavigationResources
+> Task :capacitor-android:parseReleaseLocalResources
+> Task :capawesome-capacitor-nodejs:mergeReleaseNativeLibs
+> Task :capacitor-android:javaPreCompileRelease
+> Task :capawesome-capacitor-nodejs:generateReleaseResValues
+> Task :capawesome-capacitor-nodejs:generateReleaseResources
+> Task :capawesome-capacitor-nodejs:packageReleaseResources
+> Task :capawesome-capacitor-nodejs:processReleaseNavigationResources
+> Task :capacitor-android:generateReleaseRFile
+> Task :capawesome-capacitor-nodejs:parseReleaseLocalResources
+> Task :capawesome-capacitor-nodejs:copyReleaseJniLibsProjectOnly
+
+> Task :capacitor-android:compileReleaseJavaWithJavac
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :capawesome-capacitor-nodejs:javaPreCompileRelease
+> Task :capawesome-capacitor-nodejs:generateReleaseRFile
+> Task :capacitor-cordova-android-plugins:generateReleaseResValues
+> Task :capacitor-android:bundleLibCompileToJarRelease
+> Task :capacitor-cordova-android-plugins:generateReleaseResources
+> Task :capacitor-android:bundleLibRuntimeToDirRelease
+> Task :capawesome-capacitor-nodejs:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseNativeLibs
+> Task :capawesome-capacitor-nodejs:bundleLibRuntimeToDirRelease
+> Task :capacitor-cordova-android-plugins:packageReleaseResources
+> Task :capacitor-cordova-android-plugins:processReleaseNavigationResources
+> Task :capacitor-cordova-android-plugins:parseReleaseLocalResources
+> Task :capacitor-cordova-android-plugins:generateReleaseRFile
+> Task :capacitor-cordova-android-plugins:javaPreCompileRelease
+> Task :capacitor-cordova-android-plugins:compileReleaseJavaWithJavac NO-SOURCE
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToDirRelease
+> Task :app:stripReleaseDebugSymbols
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:javaPreCompileRelease
+> Task :capacitor-android:writeReleaseAarMetadata
+> Task :capacitor-cordova-android-plugins:writeReleaseAarMetadata
+> Task :capawesome-capacitor-nodejs:writeReleaseAarMetadata
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:processReleaseNavigationResources
+> Task :app:checkReleaseAarMetadata
+> Task :app:generateReleaseResValues
+> Task :app:compileReleaseNavigationResources
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:parseReleaseLocalResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :capacitor-android:extractDeepLinksRelease
+> Task :capacitor-cordova-android-plugins:extractDeepLinksRelease
+> Task :app:mergeReleaseResources
+> Task :capacitor-cordova-android-plugins:processReleaseManifest
+> Task :capacitor-android:processReleaseManifest
+> Task :capawesome-capacitor-nodejs:extractDeepLinksRelease
+> Task :capawesome-capacitor-nodejs:processReleaseManifest
+> Task :capacitor-android:compileReleaseLibraryResources
+
+> Task :app:processReleaseMainManifest
+/home/runner/work/zenixvideocover/zenixvideocover/android-app/android/app/src/main/AndroidManifest.xml:7:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processReleaseManifest
+> Task :capacitor-cordova-android-plugins:compileReleaseLibraryResources
+> Task :capawesome-capacitor-nodejs:compileReleaseLibraryResources
+> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarRelease
+> Task :app:processReleaseManifestForPackage
+> Task :capawesome-capacitor-nodejs:bundleLibCompileToJarRelease
+> Task :app:desugarReleaseFileDependencies
+> Task :app:mergeReleaseStartupProfile
+> Task :app:processReleaseResources
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:dexBuilderRelease
+> Task :capacitor-android:prepareReleaseArtProfile
+> Task :capacitor-cordova-android-plugins:prepareReleaseArtProfile
+> Task :capawesome-capacitor-nodejs:prepareReleaseArtProfile
+> Task :app:mergeReleaseArtProfile
+> Task :capawesome-capacitor-nodejs:bundleLibRuntimeToJarRelease
+> Task :capacitor-android:bundleLibRuntimeToJarRelease
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarRelease
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-android:mergeReleaseShaders
+> Task :capacitor-android:compileReleaseShaders NO-SOURCE
+> Task :capacitor-android:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-android:mergeReleaseAssets
+> Task :capacitor-cordova-android-plugins:mergeReleaseShaders
+> Task :capacitor-cordova-android-plugins:compileReleaseShaders NO-SOURCE
+> Task :capacitor-cordova-android-plugins:generateReleaseAssets UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeReleaseAssets
+> Task :capawesome-capacitor-nodejs:mergeReleaseShaders
+> Task :capawesome-capacitor-nodejs:compileReleaseShaders NO-SOURCE
+> Task :capawesome-capacitor-nodejs:generateReleaseAssets UP-TO-DATE
+> Task :capawesome-capacitor-nodejs:mergeReleaseAssets
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-android:processReleaseJavaRes
+> Task :capacitor-cordova-android-plugins:processReleaseJavaRes NO-SOURCE
+> Task :capawesome-capacitor-nodejs:processReleaseJavaRes NO-SOURCE
+> Task :app:mergeExtDexRelease
+> Task :app:mergeReleaseJavaResource
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:optimizeReleaseResources
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :capacitor-android:checkReleaseAarMetadata
+> Task :capacitor-android:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-android:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-android:extractDeepLinksForAarRelease
+> Task :app:mergeDexRelease
+> Task :app:mergeReleaseNativeDebugMetadata
+> Task :capacitor-android:extractReleaseAnnotations
+> Task :capacitor-android:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-android:mergeReleaseConsumerProguardFiles
+> Task :capacitor-android:prepareLintJarForPublish
+> Task :capacitor-android:mergeReleaseJavaResource
+> Task :capacitor-android:mapReleaseSourceSetPaths
+> Task :capacitor-android:syncReleaseLibJars
+> Task :capacitor-android:bundleReleaseAar
+> Task :app:compileReleaseArtProfile
+> Task :capacitor-android:mergeReleaseResources
+> Task :capacitor-android:verifyReleaseResources
+> Task :capacitor-android:assembleRelease
+> Task :capacitor-cordova-android-plugins:checkReleaseAarMetadata
+> Task :capacitor-cordova-android-plugins:stripReleaseDebugSymbols NO-SOURCE
+> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarRelease
+> Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectAndLocalJars
+> Task :capacitor-cordova-android-plugins:extractReleaseAnnotations
+> Task :capacitor-cordova-android-plugins:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-cordova-android-plugins:mergeReleaseConsumerProguardFiles
+> Task :capacitor-cordova-android-plugins:prepareLintJarForPublish
+> Task :capacitor-cordova-android-plugins:mergeReleaseJavaResource
+> Task :capacitor-cordova-android-plugins:mapReleaseSourceSetPaths
+> Task :capacitor-cordova-android-plugins:syncReleaseLibJars
+> Task :capacitor-cordova-android-plugins:bundleReleaseAar
+> Task :capacitor-cordova-android-plugins:mergeReleaseResources
+> Task :capawesome-capacitor-nodejs:checkReleaseAarMetadata
+> Task :capawesome-capacitor-nodejs:extractDeepLinksForAarRelease
+> Task :capawesome-capacitor-nodejs:extractReleaseAnnotations
+> Task :capawesome-capacitor-nodejs:mergeReleaseGeneratedProguardFiles
+> Task :capawesome-capacitor-nodejs:mergeReleaseConsumerProguardFiles
+> Task :capawesome-capacitor-nodejs:prepareLintJarForPublish
+> Task :capawesome-capacitor-nodejs:mergeReleaseJavaResource
+> Task :capawesome-capacitor-nodejs:syncReleaseLibJars
+> Task :capawesome-capacitor-nodejs:mapReleaseSourceSetPaths
+> Task :capacitor-cordova-android-plugins:verifyReleaseResources
+> Task :capawesome-capacitor-nodejs:mergeReleaseResources
+> Task :capacitor-cordova-android-plugins:assembleRelease
+> Task :capawesome-capacitor-nodejs:stripReleaseDebugSymbols
+> Task :capawesome-capacitor-nodejs:copyReleaseJniLibsProjectAndLocalJars
+> Task :capawesome-capacitor-nodejs:verifyReleaseResources
+> Task :capawesome-capacitor-nodejs:bundleReleaseAar
+> Task :capawesome-capacitor-nodejs:assembleRelease
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+
+[Incubating] Problems report is available at: file:///home/runner/work/zenixvideocover/zenixvideocover/android-app/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 20s
+152 actionable tasks: 152 executed
+-rw-r--r-- 1 runner runner 56712010 Dec  7 18:37 /home/runner/work/zenixvideocover/zenixvideocover/out/ZENIX-VideoCover-v0.5.1-b5.apk
+== APK contents (native code and engine)
+1292896 lib/arm64-v8a/libc++_shared.so
+52360 lib/arm64-v8a/libcapacitor-nodejs.so
+21393608 lib/arm64-v8a/libffmpeg.so
+123205232 lib/arm64-v8a/libnode.so
+5673 assets/builtin_modules/bridge/index.js
+3374 assets/public/index.html
+2886 assets/public/nodejs/index.js
+103 assets/public/nodejs/package.json
+73744 assets/public/nodejs/public/index.html
+9874682 assets/public/nodejs/server.bundle.mjs
+1299769 assets/public/nodejs/wasm/nosimd.wasm
+1259051 assets/public/nodejs/wasm/simd.wasm
+137960 assets/public/nodejs/webp_dec.wasm
+== BUILD OK
