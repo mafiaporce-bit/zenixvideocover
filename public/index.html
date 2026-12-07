@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="color-scheme" content="dark">
+<title>ZENIX VideoCover</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0c'/%3E%3Crect x='11' y='16' width='42' height='32' rx='7' fill='none' stroke='%23c8a24b' stroke-width='3'/%3E%3Cpath d='M28 25v14l12-7z' fill='%23f1dba0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/marcellus@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@5/index.css">
+<style>
+:root{
+  --ink:#0b0b0c; --panel:#151517; --panel-2:#1d1d20; --line:#2c2c31; --line-soft:#222226;
+  --text:#f5f2ea; --muted:#a09c92; --gold:#c8a24b; --gold-hi:#f1dba0; --gold-lo:#8c6b25;
+  --ok:#74c79b; --bad:#e67a66;
+  --foil:linear-gradient(135deg,#8c6b25 0%,#f1dba0 36%,#c8a24b 58%,#9a772b 100%);
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --display:"Marcellus","Cormorant Garamond",Georgia,serif;
+  --body:"Manrope Variable","Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--text);font:400 15px/1.5 var(--body);min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;background:rgba(11,11,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.word{font-family:var(--display);font-size:20px;letter-spacing:.04em;white-space:nowrap}
+.word b{font-weight:400;letter-spacing:.16em;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);font-weight:600;font-size:13px;white-space:nowrap;transition:border-color .2s}
+.pill:hover{border-color:var(--gold)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(116,199,155,.16)}
+.pill.wait .dot{background:var(--gold);animation:pulse 1.2s infinite}
+.pill.off .dot{background:var(--bad)}
+@keyframes pulse{50%{opacity:.35}}
+
+.num-wide{display:none}
+@media (min-width:640px){.num-wide{display:inline}}
+@media (max-width:380px){.word{font-size:17px}.pill{padding:0 11px;font-size:12.5px}}
+.offline{margin:12px 18px 0;padding:12px 14px;border-radius:var(--r-md);background:#2a1512;border:1px solid #5b2a22;color:#ffd9d1;font-size:14px}
+
+/* layout */
+.layout{display:grid;gap:18px;padding:18px;max-width:1180px;margin:0 auto}
+@media (min-width:920px){
+  .layout{grid-template-columns:minmax(0,1fr) 400px;align-items:start;gap:28px;padding:28px}
+  .stage{order:2;position:sticky;top:92px}
+  .flow{order:1}
+}
+@media (max-width:919px){.layout.empty .stage{order:2}}
+.flow{display:grid;gap:14px;min-width:0}
+
+/* stage: the live message preview is the one loud thing on the page */
+.stage{border-radius:var(--r-lg);padding:1px;background:var(--foil);min-width:0}
+.stage-in{border-radius:21px;background:var(--panel);padding:16px;display:grid;gap:14px}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stage-head h2{font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.02em}
+.chat{border-radius:var(--r-md);background:#0f1513;padding:14px 12px 18px;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;
+  background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.035) 0 1px,transparent 1px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.03) 0 1px,transparent 1px);background-size:26px 26px,34px 34px}
+.who{font-size:12px;color:var(--muted);margin:0 0 10px 4px}
+.bubble{align-self:flex-start;width:min(86%,300px);border-radius:14px 14px 14px 4px;background:#1f2c2a;padding:4px;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.media{position:relative;border-radius:11px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.media img.blur{filter:blur(9px);transform:scale(1.12)}
+.media .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;color:var(--muted);font-size:13px}
+.play{position:absolute;left:50%;top:50%;translate:-50% -50%;width:54px;height:54px;border-radius:50%;border:0;background:rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .15s}
+.play:hover{transform:scale(1.06)}
+.dl{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(0,0,0,.6);font-weight:600;font-size:14px}
+.meta{position:absolute;left:8px;right:8px;bottom:6px;display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
+.meta span{display:flex;align-items:center;gap:5px}
+.cap{padding:6px 8px 4px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--muted)}
+.note strong{color:var(--text);font-weight:600}
+.local{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:12px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:grid;gap:6px;font-size:12.5px;color:var(--muted)}
+.tile .ph{position:relative;border-radius:var(--r-sm);overflow:hidden;background:#000;aspect-ratio:var(--ar,16/9);border:1px solid var(--line)}
+.tile .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .ph span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;text-align:center;padding:6px}
+.tile.yours .ph{border-color:var(--gold)}
+
+/* segmented control */
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);max-width:100%}
+.seg button{min-height:38px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--foil);color:#1a1405}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.seg.wide{display:flex}
+.seg.wide button{flex:1;padding:0 8px}
+
+/* cards */
+.card{border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--line-soft);padding:18px;display:grid;gap:14px;min-width:0}
+.card-head{display:flex;align-items:baseline;gap:12px}
+.num{font-family:var(--display);font-size:22px;line-height:1;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none;width:18px}
+.card h3{font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 10px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.fname{font-weight:700;overflow-wrap:anywhere}
+.warn{font-size:13px;color:#f0cf8a;background:#241d0d;border:1px solid #4a3a14;border-radius:var(--r-sm);padding:9px 12px}
+.err{font-size:13px;color:#ffd0c7;background:#2a1512;border:1px solid #5b2a22;border-radius:var(--r-sm);padding:9px 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+
+.btn{min-height:46px;padding:0 18px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--panel-2);font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:border-color .2s,transform .1s,filter .2s;text-decoration:none}
+.btn:hover{border-color:var(--gold)}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--foil);color:#1a1405;border-color:transparent}
+.btn.gold:hover{filter:brightness(1.07)}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--muted);padding:0 10px}
+.btn.quiet:hover{color:var(--text)}
+.btn.danger{color:#ffb9ac}
+.btn.block{width:100%}
+.btn:disabled{opacity:.42;cursor:not-allowed;filter:none}
+.drop{border:1.5px dashed var(--line);border-radius:var(--r-md);padding:26px 16px;text-align:center;display:grid;gap:12px;justify-items:center;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--gold);background:rgba(200,162,75,.06)}
+
+.field{display:grid;gap:6px}
+.field label,.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.in{min-height:46px;width:100%;padding:11px 14px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--ink);transition:border-color .2s}
+.in:focus{border-color:var(--gold);outline:0}
+textarea.in{resize:vertical;min-height:74px}
+.switch{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.switch input{appearance:none;width:46px;height:28px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);position:relative;flex:none;transition:background .2s;cursor:pointer;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.switch input:checked{background:rgba(200,162,75,.25);border-color:var(--gold)}
+.switch input:checked::after{transform:translateX(18px);background:var(--gold-hi)}
+.bar{height:8px;border-radius:999px;background:var(--panel-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--foil);transition:width .4s}
+.checks{display:grid;gap:5px;font-size:13.5px}
+.checks span{display:flex;gap:8px;align-items:flex-start}
+.tick{color:var(--ok);flex:none}
+.covthumb{width:132px;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--gold);background:#000;flex:none}
+.covthumb img{display:block;width:100%}
+.truth{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px}
+.truth b{font-weight:700}
+
+/* lists */
+.scroller{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.proj{flex:none;width:150px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--panel-2);padding:0;text-align:left;overflow:hidden;transition:border-color .2s}
+.proj:hover,.proj.cur{border-color:var(--gold)}
+.proj .ph{aspect-ratio:16/9;background:#000;position:relative}
+.proj .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.proj .ph span{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:12px}
+.proj .t{padding:8px 10px;display:grid;gap:2px}
+.proj .t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj .t small{color:var(--muted);font-size:12px}
+.hist{display:grid;gap:10px}
+.h{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px;border-radius:var(--r-md);background:var(--panel-2);border:1px solid var(--line)}
+.h .ph{width:64px;aspect-ratio:1;border-radius:8px;background:#000;overflow:hidden}
+.h .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.h .b{min-width:0;display:grid;gap:3px}
+.h .b b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.h .b small{color:var(--muted);font-size:12.5px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.st.sending i{background:var(--gold);animation:pulse 1.2s infinite}
+.st.sent i{background:var(--muted)} .st.delivered i,.st.read i,.st.played i{background:var(--ok)} .st.error i{background:var(--bad)}
+.st.error{color:#ffb9ac}
+
+footer{padding:26px 18px 40px;text-align:center;color:var(--muted);font-size:12.5px;display:grid;gap:6px}
+
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;background:rgba(0,0,0,.66);animation:fade .2s ease both}
+@keyframes fade{from{opacity:0}}
+.sheet-box{width:min(100%,520px);max-height:92dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:grid;gap:14px;animation:up .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@media (min-width:640px){.sheet{place-items:center}.sheet-box{border-radius:var(--r-lg)}}
+.sheet h2{font-family:var(--display);font-weight:400;font-size:22px}
+.qr{justify-self:center;width:min(100%,300px);border-radius:var(--r-md);background:#fff;padding:8px}
+.qr img{display:block;width:100%}
+.code{justify-self:center;font:700 34px/1 var(--body);letter-spacing:.22em;padding:16px 20px;border-radius:var(--r-md);background:var(--ink);border:1px solid var(--gold);font-variant-numeric:tabular-nums}
+.steps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.sumrow{display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:14px}
+.sumrow span:first-child{color:var(--muted)}
+.sumrow span:last-child{overflow-wrap:anywhere}
+
+/* editor */
+.editor{position:fixed;inset:0;z-index:40;background:var(--ink);display:grid;grid-template-rows:auto 1fr;animation:fade .2s ease both}
+.ed-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line-soft)}
+.ed-top h2{font-family:var(--display);font-weight:400;font-size:19px}
+.ed-body{display:grid;grid-template-rows:auto 1fr;min-height:0}
+.ed-canvas{padding:14px;display:grid;gap:10px;justify-items:center;background:#060606}
+.ed-canvas canvas#edCanvas{max-width:100%;max-height:44dvh;border-radius:8px;touch-action:none;cursor:grab;box-shadow:0 0 0 1px var(--line)}
+.ed-mini{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+.ed-mini canvas{width:104px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.ed-panel{overflow:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start}
+@media (min-width:920px){
+  .ed-body{grid-template-rows:none;grid-template-columns:1fr 380px}
+  .ed-canvas{align-content:center}
+  .ed-canvas canvas#edCanvas{max-height:70dvh}
+  .ed-panel{border-left:1px solid var(--line-soft)}
+}
+.range{display:grid;gap:4px}
+.range div{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
+.swatches{display:flex;gap:10px}
+.sw{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw[aria-pressed=true]{border-color:var(--gold-hi);box-shadow:0 0 0 3px rgba(241,219,160,.25)}
+.layers{display:flex;flex-wrap:wrap;gap:8px}
+.layers button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);font-size:13px;font-weight:600;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layers button[aria-pressed=true]{border-color:var(--gold);color:var(--gold-hi)}
+
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));translate:-50% 0;z-index:80;max-width:min(92vw,460px);padding:12px 16px;border-radius:var(--r-md);background:#232326;border:1px solid var(--line);font-size:14px;font-weight:600;animation:up .25s ease both;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.toast.bad{border-color:#5b2a22;background:#2a1512;color:#ffd9d1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8c6b25"/><stop offset=".4" stop-color="#f1dba0"/><stop offset="1" stop-color="#9a772b"/></linearGradient></defs><rect x="6" y="13" width="52" height="38" rx="9" fill="none" stroke="url(#fg)" stroke-width="3.5"/><path d="M27 23v18l15-9z" fill="url(#fg)"/></svg>
+    <span class="word"><b>ZENIX</b> VideoCover</span>
+  </div>
+  <button class="pill" id="waPill" type="button"><span class="dot"></span><span id="waPillText">Checking</span></button>
+</header>
+
+<div class="offline" id="offline" hidden>The app on the computer is not running. Open <strong>start.bat</strong> in the app folder, then reload this page.</div>
+
+<main class="layout">
+  <section class="stage" aria-label="Message preview">
+    <div class="stage-in">
+      <div class="stage-head">
+        <h2>Message preview</h2>
+        <div class="seg" id="segDevice" role="group" aria-label="Phone type">
+          <button type="button" data-v="android">Android</button><button type="button" data-v="iphone">iPhone</button>
+        </div>
+      </div>
+      <div class="chat">
+        <p class="who" id="who">Recipient's chat</p>
+        <div class="bubble">
+          <div class="media" id="media"></div>
+          <div class="cap" id="cap" hidden></div>
+        </div>
+      </div>
+      <div class="seg wide" id="segStage" role="group" aria-label="Moment">
+        <button type="button" data-v="before">Before download</button><button type="button" data-v="after">After download</button>
+      </div>
+      <p class="note" id="stageNote"></p>
+      <div class="compare">
+        <div class="tile"><div class="ph" id="cmpDefault"></div>WhatsApp's own pick</div>
+        <div class="tile yours"><div class="ph" id="cmpCover"></div>Your cover</div>
+      </div>
+      <p class="local">This is a local illustration. The real result is whatever the recipient's phone shows, so test with Send to myself first.</p>
+    </div>
+  </section>
+
+  <section class="flow">
+    <article class="card" id="cardVideo">
+      <div class="card-head"><span class="num">1</span><h3>Video</h3></div>
+      <div id="videoBody"></div>
+      <input type="file" id="fileVideo" accept="video/mp4,video/*" hidden>
+    </article>
+
+    <article class="card" id="cardCover">
+      <div class="card-head"><span class="num">2</span><h3>Cover</h3></div>
+      <div id="coverBody"></div>
+    </article>
+
+    <article class="card" id="cardQuality">
+      <div class="card-head"><span class="num">3</span><h3>Quality</h3></div>
+      <div id="qualityBody"></div>
+    </article>
+
+    <article class="card" id="cardSend">
+      <div class="card-head"><span class="num">4</span><h3>Send</h3></div>
+      <div id="sendBody" style="display:grid;gap:14px">
+        <div class="seg wide" id="segTo" role="group" aria-label="Recipient">
+          <button type="button" data-v="self">Send to myself</button><button type="button" data-v="number">A phone number</button>
+        </div>
+        <div class="field" id="toField">
+          <label for="toNum">Recipient's WhatsApp number</label>
+          <input class="in" id="toNum" inputmode="tel" autocomplete="off" placeholder="Country code and number, e.g. 971501234567" list="recent">
+          <datalist id="recent"></datalist>
+        </div>
+        <div class="field">
+          <label for="caption">Caption (optional)</label>
+          <textarea class="in" id="caption" maxlength="1024" placeholder="Text shown under the video"></textarea>
+        </div>
+        <div id="prep"></div>
+        <button class="btn gold block" id="btnSend" type="button">Send to WhatsApp</button>
+        <p class="sub" id="sendHint"></p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><h3>Recent projects</h3></div>
+      <div id="projects"></div>
+    </article>
+
+    <article class="card" id="cardHistory">
+      <div class="card-head" style="justify-content:space-between"><h3>Sending history</h3><button class="btn quiet" id="btnClearHist" type="button" hidden>Clear</button></div>
+      <p class="sub">Sent or Delivered only means WhatsApp accepted the message. Check the recipient's phone to see the cover.</p>
+      <div class="hist" id="history"></div>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div id="lanInfo"></div>
+  <div>ZENIX VideoCover <span id="ver"></span>. Uses Baileys, which is unofficial and not made by WhatsApp.</div>
+  <div>Copyright © 2026 Zenix_dev@company. All rights reserved. Developed by JPSums</div>
+</footer>
+
+<!-- connection sheet -->
+<div class="sheet" id="sheetConn" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="connTitle">
+  <div class="row" style="justify-content:space-between"><h2 id="connTitle">WhatsApp connection</h2><button class="btn quiet" data-close type="button">Close</button></div>
+  <div id="connBody" style="display:grid;gap:14px"></div>
+  <p class="sub">Your login is saved only in the <strong>auth_session</strong> folder on this computer. The app never asks for your password or OTP and sends nothing to any other service.</p>
+</div></div>
+
+<!-- confirm sheet -->
+<div class="sheet" id="sheetConfirm" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+  <h2 id="cfTitle">Send this message?</h2>
+  <div id="cfBody" style="display:grid;gap:10px"></div>
+  <div class="row"><button class="btn grow" data-close type="button">Cancel</button><button class="btn gold grow" id="btnConfirm" type="button">Send now</button></div>
+</div></div>
+
+<!-- phone PIN sheet -->
+<div class="sheet" id="sheetPin" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <h2 id="pinTitle">Enter the PIN</h2>
+  <p class="sub">The 6-digit PIN is shown in the app window on the computer.</p>
+  <input class="in" id="pinIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 digits">
+  <button class="btn gold block" id="btnPin" type="button">Unlock</button>
+</div></div>
+
+<!-- cover editor -->
+<div class="editor" id="editor" hidden>
+  <div class="ed-top">
+    <button class="btn quiet" id="edClose" type="button">Close</button>
+    <h2>Cover editor</h2>
+    <button class="btn gold" id="edSave" type="button">Save cover</button>
+  </div>
+  <div class="ed-body">
+    <div class="ed-canvas">
+      <canvas id="edCanvas" width="16" height="9"></canvas>
+      <div class="ed-mini"><canvas id="edMini" width="208" height="117"></canvas><span>Size in the chat.<br>Check your text is readable here.</span></div>
+    </div>
+    <div class="ed-panel">
+      <div class="seg wide" id="segEd" role="group" aria-label="Editor section">
+        <button type="button" data-v="bg">Picture</button><button type="button" data-v="text">Text</button><button type="button" data-v="logo">Logo</button>
+      </div>
+      <div id="edPanel" style="display:grid;gap:14px"></div>
+      <input type="file" id="fileBg" accept="image/jpeg,image/png,image/webp" hidden>
+      <input type="file" id="fileLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('zvc.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('zvc.' + k, JSON.stringify(v)); } catch { /* private mode */ } },
+};
+const S = {
+  data: null, pid: store.get('pid', null), device: 'android', view: 'after', to: store.get('to', 'self'),
+  frames: {}, playing: false, upload: null, designs: {}, sig: {},
+};
+const P = () => S.data?.projects.find((p) => p.id === S.pid) || null;
+
+const fmtBytes = (b) => (b >= 1048576 ? (b / 1048576).toFixed(b >= 104857600 ? 0 : 2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+const fmtDur = (s) => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtWhen = (t) => {
+  const d = new Date(t), now = new Date();
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? 'Today ' + time : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ' + time;
+};
+const codecName = (c) => ({ h264: 'H.264', hevc: 'HEVC', aac: 'AAC', vp9: 'VP9' }[c] || (c || 'none').toUpperCase());
+const ICON = {
+  play: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg>',
+  dl: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cam: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h9a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zm14 3.5l4-2.5v8l-4-2.5z" fill="#fff"/></svg>',
+  tick: '<svg class="tick" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+let toastTimer;
+function toast(msg, bad) {
+  document.querySelector('.toast')?.remove();
+  const t = document.createElement('div');
+  t.className = 'toast' + (bad ? ' bad' : ''); t.setAttribute('role', bad ? 'alert' : 'status'); t.textContent = msg;
+  document.body.append(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), bad ? 6500 : 3500);
+}
+
+async function api(method, url, body, raw) {
+  const opt = { method, headers: { 'x-zvc': '1' } };
+  if (raw) opt.body = raw;
+  else if (body !== undefined) { opt.headers['content-type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch(url, opt);
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && url !== '/api/pin') openSheet('sheetPin');
+  if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+const run = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
+
+// ---------- sheets ----------
+function openSheet(id) { const el = $('#' + id); if (!el.hidden) return; el.hidden = false; (el.querySelector('input,button.gold,button') || el).focus({ preventScroll: true }); }
+function closeSheet(id) { $('#' + id).hidden = true; }
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-close]'); if (c) c.closest('.sheet').hidden = true;
+  if (e.target.classList.contains('sheet') && e.target.id !== 'sheetPin') e.target.hidden = true;
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') for (const s of document.querySelectorAll('.sheet:not([hidden])')) if (s.id !== 'sheetPin') s.hidden = true; });
+
+function seg(id, value, onPick) {
+  const el = $('#' + id);
+  for (const b of el.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === value));
+  if (onPick && !el._wired) { el._wired = true; el.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b && !b.disabled) onPick(b.dataset.v); }); }
+}
+
+// ---------- polling ----------
+async function poll() {
+  try {
+    const r = await fetch('/api/state', { headers: { 'x-zvc': '1' } });
+    if (r.status === 401) { openSheet('sheetPin'); return; }
+    if (!r.ok) throw new Error();
+    S.data = await r.json();
+    $('#offline').hidden = true;
+    if (!$('#sheetPin').hidden) closeSheet('sheetPin');
+    if (!P()) { const next = S.data.projects[0]?.id || null; if (next !== S.pid) { S.pid = next; store.set('pid', S.pid); onProjectSwitch(); } }
+    render();
+  } catch { $('#offline').hidden = false; }
+}
+
+// ---------- frames from the video (for the preview) ----------
+function grabFrames(url, times) {
+  return new Promise((resolve) => {
+    const v = document.createElement('video'); const out = []; let i = 0; let done = false;
+    const finish = () => { if (done) return; done = true; v.removeAttribute('src'); v.load(); resolve(out); };
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    const c = document.createElement('canvas');
+    const seek = () => { v.currentTime = Math.min(times[i], Math.max(0.01, (v.duration || 1) - 0.1)); };
+    v.addEventListener('loadeddata', () => { const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); seek(); }, { once: true });
+    v.addEventListener('seeked', () => {
+      try { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); out.push(c.toDataURL('image/jpeg', 0.82)); } catch { return finish(); }
+      if (++i < times.length) seek(); else finish();
+    });
+    v.addEventListener('error', finish); setTimeout(finish, 15000);
+    v.src = url;
+  });
+}
+async function ensureFrames(p) {
+  if (!p || S.frames[p.id]) return;
+  S.frames[p.id] = { loading: true };
+  const [first, iphone] = await grabFrames(`/api/projects/${p.id}/video`, [0.01, Math.min(2.2, p.video.seconds * 0.5)]);
+  S.frames[p.id] = { first: first || null, iphone: iphone || first || null };
+  S.sig = {}; render();
+}
+
+// ---------- render ----------
+function render() {
+  if (!S.data) return;
+  renderWa(); renderVideo(); renderCover(); renderQuality(); renderSend(); renderStage(); renderLists();
+  $('#ver').textContent = S.data.version;
+  $('#lanInfo').textContent = S.data.lan.enabled && S.data.lan.urls.length ? 'On your phone (same Wi-Fi): ' + S.data.lan.urls.join(' or ') : '';
+}
+function setHtml(id, html) { if (S.sig[id] === html) return false; S.sig[id] = html; $('#' + id).innerHTML = html; return true; }
+
+function renderWa() {
+  const w = S.data.wa; const pill = $('#waPill');
+  const map = { connected: ['on', 'Connected' + (w.me ? '<span class="num-wide"> +' + esc(w.me) + '</span>' : '')], connecting: ['wait', 'Connecting'], qr: ['wait', 'Waiting for your phone'], disconnected: ['off', 'Not connected'] };
+  const [cls, text] = map[w.status] || map.disconnected;
+  pill.className = 'pill ' + cls; $('#waPillText').innerHTML = text;
+  if (!$('#sheetConn').hidden) renderConn();
+}
+
+function renderConn() {
+  const w = S.data.wa; let h = '';
+  if (w.status === 'connected') {
+    h = `<p><strong>Connected as +${esc(w.me)}.</strong></p>
+      <p class="sub">This computer is a linked device on that WhatsApp account. You can also remove it on the phone under Linked devices.</p>
+      <button class="btn danger block" id="btnLogout" type="button">Disconnect and delete saved login</button>`;
+  } else if (w.status === 'connecting') {
+    h = `<p>Connecting to WhatsApp…</p><div class="bar"><i style="width:60%"></i></div>`;
+  } else if (w.status === 'qr' && w.qr) {
+    h = `<div class="qr"><img src="${w.qr}" alt="QR code to link WhatsApp"></div>
+      <ol class="steps"><li>On the secondary phone, open WhatsApp.</li><li>Open Linked devices, then Link a device.</li><li>Scan this code. It refreshes by itself.</li></ol>
+      <p class="sub">Do not share this code. Anyone who scans it can link to that account.</p>`;
+  } else if (w.status === 'qr' && w.pairingCode) {
+    h = `<div class="code">${esc(w.pairingCode)}</div>
+      <ol class="steps"><li>On the secondary phone, open WhatsApp.</li><li>Open Linked devices, then Link a device.</li><li>Choose Link with phone number instead, and enter this code.</li></ol>`;
+  } else {
+    const ack = store.get('ack', false);
+    h = `${w.error ? `<p class="err">${esc(w.error)}</p>` : ''}
+      <div class="warn"><strong>Read this first.</strong> This app connects through Baileys, an unofficial tool that is not made or approved by WhatsApp. The linked account could be restricted or banned. Use a secondary number, never your main one. The app does not try to avoid bans and sends one message at a time.</div>
+      <label class="switch"><input type="checkbox" id="ack" ${ack ? 'checked' : ''}><span>I understand, and I'm using a secondary number</span></label>
+      <button class="btn gold block" id="btnQr" type="button" ${ack ? '' : 'disabled'}>Show QR code</button>
+      <div class="field"><label for="pairNum">Or link with a pairing code (when you can't scan)</label>
+        <div class="row"><input class="in grow" id="pairNum" inputmode="tel" placeholder="The secondary number, e.g. 971501234567"><button class="btn" id="btnPair" type="button" ${ack ? '' : 'disabled'}>Get code</button></div></div>`;
+  }
+  if (!setHtml('connBody', h)) return;
+  $('#ack')?.addEventListener('change', (e) => { store.set('ack', e.target.checked); S.sig.connBody = null; renderConn(); });
+  $('#btnQr')?.addEventListener('click', run(async () => { await api('POST', '/api/wa/connect', {}); await poll(); }));
+  $('#btnPair')?.addEventListener('click', run(async () => { await api('POST', '/api/wa/connect', { pair: $('#pairNum').value.trim() }); await poll(); }));
+  $('#btnLogout')?.addEventListener('click', run(async () => {
+    const r = await api('POST', '/api/wa/logout', {});
+    toast(r.unlinked ? 'Disconnected. The saved login was deleted.' : 'Saved login deleted. Also remove this computer under Linked devices on the phone.');
+    await poll();
+  }));
+}
+
+function renderVideo() {
+  const p = P(); let h;
+  if (S.upload) {
+    h = `<div style="display:grid;gap:10px"><p class="fname">${esc(S.upload.name)}</p><div class="bar"><i style="width:${S.upload.pct}%"></i></div><p class="sub">${S.upload.pct < 100 ? `Importing ${S.upload.pct}%` : 'Reading the video…'}</p></div>`;
+  } else if (!p) {
+    h = `<div class="drop" id="drop"><p>Start with the video you want to send.</p><button class="btn gold" id="btnImport" type="button">Import video</button><p class="sub">MP4 with H.264 video and AAC audio works best. HD, Full HD and 4K are fine.</p></div>`;
+  } else {
+    const v = p.video;
+    h = `<div style="display:grid;gap:12px"><p class="fname">${esc(p.name)}</p>
+      <div class="chips"><span class="chip">${v.width} × ${v.height}</span><span class="chip">${fmtDur(v.seconds)}</span><span class="chip">${fmtBytes(v.bytes)}</span><span class="chip">${v.fps} fps</span><span class="chip">${codecName(v.videoCodec)} / ${codecName(v.audioCodec)}</span></div>
+      ${v.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join('')}
+      <div class="row"><button class="btn" id="btnImport" type="button">Import another video</button><button class="btn quiet danger" id="btnDelete" type="button">Delete this project</button></div></div>`;
+  }
+  if (!setHtml('videoBody', h)) return;
+  $('#btnImport')?.addEventListener('click', () => $('#fileVideo').click());
+  $('#btnDelete')?.addEventListener('click', run(async () => {
+    if (!confirm('Delete this project and its files from the app? Your original video elsewhere is not touched.')) return;
+    await api('DELETE', `/api/projects/${p.id}`); S.pid = null; await poll();
+  }));
+  const drop = $('#drop');
+  if (drop) {
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) importVideo(f); });
+  }
+}
+
+function renderCover() {
+  const p = P(); let h;
+  if (!p) h = `<p class="sub">Import a video first. Then design the cover people see before they press play.</p>`;
+  else if (!p.cover) h = `<div style="display:grid;gap:12px"><p class="sub">Use your own image or a frame from the video, then add a logo and text.</p><button class="btn gold" id="btnEdit" type="button">Design the cover</button></div>`;
+  else h = `<div class="row" style="align-items:flex-start"><div class="covthumb"><img src="/api/projects/${p.id}/cover?t=${p.cover.updatedAt}" alt="Your cover"></div>
+      <div class="grow" style="display:grid;gap:10px"><p class="sub">Saved ${fmtWhen(p.cover.updatedAt)}. Converted to JPEG, ${p.cover.width} × ${p.cover.height}.</p><button class="btn" id="btnEdit" type="button">Edit cover</button></div></div>`;
+  if (!setHtml('coverBody', h)) return;
+  $('#btnEdit')?.addEventListener('click', run(openEditor));
+}
+
+function renderQuality() {
+  const p = P(); let h;
+  if (!p) h = `<p class="sub">Choose how the video is sent once you have imported one.</p>`;
+  else {
+    const s = p.settings, lasting = s.mode === 'lasting', short = Math.min(p.video.width, p.video.height);
+    const opt = (v, label, need) => `<button type="button" data-v="${v}" aria-pressed="${s.quality === v}" ${need && short <= need ? 'disabled' : ''}>${label}</button>`;
+    h = `<div style="display:grid;gap:14px">
+      <div class="seg wide" id="segMode" role="group" aria-label="Cover mode"><button type="button" data-v="lasting" aria-pressed="${lasting}">Lasting cover</button><button type="button" data-v="untouched" aria-pressed="${!lasting}">Untouched original</button></div>
+      ${lasting ? `<p class="sub">Hides your cover as the very first frame, which players skip. Android keeps showing the cover after download and when forwarded. The video is re-encoded at high quality, and your original file is never changed.</p>
+        <div><p class="lbl" style="margin-bottom:6px">Resolution</p><div class="seg wide" id="segQ" role="group" aria-label="Resolution">${opt('original', 'Original')}${opt('2160', '4K', 2160)}${opt('1080', '1080p', 1080)}${opt('720', '720p', 720)}</div>
+        <p class="sub" style="margin-top:6px">Sends at ${p.target.width} × ${p.target.height}. The app never scales a video up, so larger sizes than your video are switched off.</p></div>
+        <label class="switch"><input type="checkbox" id="compress" ${s.compress ? 'checked' : ''}><span>Smaller file (stronger compression, slightly softer picture)</span></label>`
+      : `<p class="sub">Sends your exact file, byte for byte, with footage and audio unchanged. The cover shows only until the video downloads, then phones replace it with a frame from the video.</p>`}
+      <div class="truth"><b>Android</b><span>${lasting ? 'Cover stays after download and forwarding (tested).' : 'Cover shows until download only (tested).'}</span><b>iPhone</b><span>Shows its own frame after download (tested). No app can change this.</span></div>
+      <p class="sub">WhatsApp may still apply its own compression or limits, especially to large files.</p></div>`;
+  }
+  if (!setHtml('qualityBody', h)) return;
+  const set = (patch) => run(async () => { await api('POST', `/api/projects/${p.id}/settings`, patch); await poll(); })();
+  $('#segMode')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) set({ mode: b.dataset.v }); });
+  $('#segQ')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b && !b.disabled) set({ quality: b.dataset.v }); });
+  $('#compress')?.addEventListener('change', (e) => set({ compress: e.target.checked }));
+}
+
+function sendReady() {
+  const p = P(), d = S.data; if (!p) return { ok: false, why: 'Import a video to begin.' };
+  if (!p.cover) return { ok: false, why: 'Add a cover before sending.' };
+  const lasting = p.settings.mode === 'lasting';
+  if (lasting && !(p.build?.status === 'ready' && p.build.current)) return { ok: false, why: 'Prepare the video before sending.' };
+  if (d.wa.status !== 'connected') return { ok: false, why: 'Connect WhatsApp before sending.', conn: true };
+  if (d.busy.sending) return { ok: false, why: 'A message is being sent. Watch its status in the history.' };
+  if (S.to === 'number' && !/^\d{8,15}$/.test($('#toNum').value.replace(/[\s+()-]/g, ''))) return { ok: false, why: 'Enter the recipient number with its country code.' };
+  return { ok: true, why: 'You will see a summary to confirm before anything is sent.' };
+}
+
+function renderSend() {
+  const p = P();
+  seg('segTo', S.to, (v) => { S.to = v; store.set('to', v); render(); });
+  $('#toField').hidden = S.to !== 'number';
+  let h = '';
+  if (p && p.cover) {
+    const lasting = p.settings.mode === 'lasting', b = p.build;
+    if (!lasting) h = `<div class="checks"><span>${ICON.tick}Your original file, ${fmtBytes(p.video.bytes)}, sent unchanged.</span><span class="sub">Fingerprint (SHA-256): ${esc(p.video.sha256.slice(0, 12))}…${esc(p.video.sha256.slice(-8))}. The app checks this again right before sending.</span></div>`;
+    else if (b?.status === 'building') h = `<div style="display:grid;gap:8px"><p class="lbl">Preparing the video ${b.percent || 0}%</p><div class="bar"><i style="width:${b.percent || 0}%"></i></div><p class="sub">Large or 4K videos take a few minutes. Keep the app window open.</p></div>`;
+    else if (b?.status === 'ready' && b.current) h = `<div class="checks">
+        <span>${ICON.tick}Prepared file: ${fmtBytes(b.bytes)}, ${b.width} × ${b.height}.</span>
+        <span>${ICON.tick}Playback starts on your footage, not on the cover.</span>
+        <span>${ICON.tick}Cover is stored as the hidden first frame.</span>
+        <span>${ICON.tick}Audio ${esc(b.audio)}.</span>
+        ${b.bytes > S.data.warnSendBytes ? `<p class="warn">This file is over ${fmtBytes(S.data.warnSendBytes)}. WhatsApp may refuse it. Try 1080p, 720p or the smaller-file switch.</p>` : ''}
+        <button class="btn quiet" id="btnPlayPrepared" type="button" style="justify-self:start;padding-left:0">Play the prepared file in the preview</button></div>`;
+    else h = `<div style="display:grid;gap:8px">${b?.status === 'error' && b.current ? `<p class="err">${esc(b.error)}</p>` : ''}${b && !b.current && b.status !== 'building' ? `<p class="sub">Your cover or quality changed, so the video needs preparing again.</p>` : ''}
+        <button class="btn block" id="btnBuild" type="button" ${S.data.busy.building ? 'disabled' : ''}>Prepare video</button></div>`;
+  }
+  if (setHtml('prep', h)) {
+    $('#btnBuild')?.addEventListener('click', run(async () => { await api('POST', `/api/projects/${p.id}/build`, {}); await poll(); }));
+    $('#btnPlayPrepared')?.addEventListener('click', () => { S.view = 'after'; S.device = 'android'; S.playing = true; S.sig.media = null; renderStage(); $('.stage').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  }
+  const r = sendReady();
+  const btn = $('#btnSend');
+  btn.disabled = !r.ok && !r.conn; btn.textContent = r.conn ? 'Connect WhatsApp' : 'Send to WhatsApp';
+  $('#sendHint').textContent = r.why;
+  const nums = [...new Set(S.data.history.filter((x) => !x.self).map((x) => x.to))].slice(0, 8);
+  setHtml('recent', nums.map((n) => `<option value="${esc(n)}">`).join(''));
+}
+
+function renderStage() {
+  const p = P();
+  seg('segDevice', S.device, (v) => { S.device = v; S.playing = false; render(); });
+  seg('segStage', S.view, (v) => { S.view = v; S.playing = false; render(); });
+  const f = (p && S.frames[p.id]) || {};
+  const cover = p?.cover ? `/api/projects/${p.id}/cover?t=${p.cover.updatedAt}` : null;
+  const lasting = p?.settings.mode === 'lasting';
+  let img = null, blur = false, dl = false, note = '', canPlay = false;
+  if (!p) note = 'Import a video to see how the message will look in the chat.';
+  else if (!cover) { img = f.first; canPlay = true; note = 'Without a cover, WhatsApp shows a frame from the video. Add your cover in step 2.'; }
+  else if (S.view === 'before') {
+    img = cover; blur = true; dl = true;
+    note = S.device === 'android' ? '<strong>Tested on Android:</strong> before the video downloads, the chat shows a small, blurred version of your cover.' : 'Before download, iPhone should show the same blurred cover. This has not been confirmed on a real iPhone yet.';
+  } else if (S.device === 'android') {
+    if (lasting) { img = cover; canPlay = true; note = '<strong>Tested on Android:</strong> the cover stays sharp after download and when the message is forwarded. On play, the cover holds for a split second while the player opens, then your footage starts.'; }
+    else { img = f.first; canPlay = true; note = '<strong>Tested on Android:</strong> with Untouched original, the phone replaces your cover with a video frame once it downloads.'; }
+  } else { img = f.iphone || f.first; canPlay = true; note = '<strong>Tested on iPhone:</strong> after download it shows its own frame from a couple of seconds into the video. The frame shown here is approximate.'; }
+
+  const media = $('#media');
+  const ar = p ? Math.min(1.91, Math.max(0.75, p.video.width / p.video.height)) : 16 / 9;
+  media.style.aspectRatio = String(ar); $('.compare').style.setProperty('--ar', String(ar)); $('.layout').classList.toggle('empty', !p);
+  const usePrepared = p && lasting && p.build?.status === 'ready' && p.build.current;
+  const now = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  let h;
+  if (!p) h = `<div class="empty">Your video message appears here</div>`;
+  else if (S.playing && canPlay) h = `<video src="/api/projects/${p.id}/${usePrepared ? 'prepared?k=' + p.build.builtAt : 'video'}" controls autoplay playsinline></video>`;
+  else h = `${img ? `<img src="${img}" alt="" class="${blur ? 'blur' : ''}">` : `<div class="empty">${f.loading ? 'Loading a frame…' : 'Preview frame not available in this browser'}</div>`}
+      ${dl ? `<div class="dl">${ICON.dl}${fmtBytes(usePrepared ? p.build.bytes : p.video.bytes)}</div>` : canPlay ? `<button class="play" id="btnPlay" type="button" aria-label="Play the video">${ICON.play}</button>` : ''}
+      <div class="meta"><span>${ICON.cam}${fmtDur(p.video.seconds)}</span><span>${now}</span></div>`;
+  if (setHtml('media', h)) {
+    $('#btnPlay')?.addEventListener('click', () => { S.playing = true; S.sig.media = null; renderStage(); });
+    media.querySelector('video')?.addEventListener('ended', () => { S.playing = false; S.sig.media = null; renderStage(); });
+  }
+  if (S.playing && canPlay) note = usePrepared ? 'Playing the prepared file. It starts on your footage. The hidden cover frame is skipped.' : 'Playing your original video.';
+  setHtml('stageNote', note);
+  const cap = $('#caption').value.trim(); $('#cap').hidden = !cap || !p; $('#cap').textContent = cap;
+  $('#who').textContent = S.to === 'self' ? 'Your own chat (Message yourself)' : "Recipient's chat";
+  setHtml('cmpDefault', f.first ? `<img src="${f.first}" alt="">` : `<span>${p ? 'Loading…' : 'No video yet'}</span>`);
+  setHtml('cmpCover', cover ? `<img src="${cover}" alt="">` : `<span>No cover yet</span>`);
+  ensureFrames(p);
+}
+
+function renderLists() {
+  const d = S.data;
+  const ph = d.projects.length ? `<div class="scroller">${d.projects.map((p) => `<button class="proj ${p.id === S.pid ? 'cur' : ''}" type="button" data-id="${p.id}">
+      <div class="ph">${p.cover ? `<img src="/api/projects/${p.id}/cover?t=${p.cover.updatedAt}" alt="">` : `<span>No cover yet</span>`}</div>
+      <div class="t"><b>${esc(p.name)}</b><small>${fmtWhen(p.updatedAt)}</small></div></button>`).join('')}</div>`
+    : `<p class="sub">Videos you import are kept here so you can come back to them.</p>`;
+  if (setHtml('projects', ph)) $('#projects').querySelectorAll('.proj').forEach((b) => b.addEventListener('click', () => { S.pid = b.dataset.id; store.set('pid', S.pid); onProjectSwitch(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+
+  const label = { sending: 'Sending to WhatsApp…', sent: 'Sent', delivered: 'Delivered', read: 'Read', played: 'Played', error: 'Failed' };
+  const hh = d.history.length ? d.history.map((x) => `<div class="h"><div class="ph">${x.thumb ? `<img src="${x.thumb}" alt="">` : ''}</div><div class="b">
+      <b>${esc(x.projectName)}</b><small>To ${x.self ? 'myself' : '+' + esc(x.to)}, ${fmtWhen(x.at)}, ${x.mode === 'lasting' ? 'lasting cover' : 'untouched original'}, ${fmtBytes(x.bytes)}</small>
+      <span class="st ${x.status}"><i></i>${label[x.status] || x.status}${x.error ? ': ' + esc(x.error) : ''}</span></div></div>`).join('')
+    : `<p class="sub">Nothing sent yet. Your first test should be Send to myself.</p>`;
+  setHtml('history', hh);
+  $('#btnClearHist').hidden = !d.history.length;
+}
+
+function onProjectSwitch() {
+  const p = P(); S.playing = false; S.sig = {};
+  $('#caption').value = p?.caption || '';
+}
+
+// ---------- import ----------
+function importVideo(file) {
+  if (S.upload) return;
+  S.upload = { name: file.name, pct: 0 }; S.sig.videoBody = null; renderVideo();
+  const x = new XMLHttpRequest();
+  x.open('POST', '/api/projects?name=' + encodeURIComponent(file.name));
+  x.setRequestHeader('x-zvc', '1');
+  x.upload.onprogress = (e) => { if (e.lengthComputable) { S.upload.pct = Math.round((e.loaded / e.total) * 100); S.sig.videoBody = null; renderVideo(); } };
+  const done = async (err) => { S.upload = null; S.sig.videoBody = null; if (err) toast(err, true); await poll(); render(); };
+  x.onload = () => {
+    let j = {}; try { j = JSON.parse(x.responseText); } catch { /* not json */ }
+    if (x.status === 200) { S.pid = j.id; store.set('pid', S.pid); onProjectSwitch(); done(); }
+    else done(j.error || 'The video could not be imported.');
+  };
+  x.onerror = () => done('The upload was interrupted. Check that the app is still running.');
+  x.send(file);
+}
+$('#fileVideo').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importVideo(f); });
+
+// ---------- send ----------
+$('#toNum').addEventListener('input', () => renderSend());
+let capTimer;
+$('#caption').addEventListener('input', () => {
+  renderStage(); clearTimeout(capTimer);
+  const p = P(); if (p) capTimer = setTimeout(() => api('POST', `/api/projects/${p.id}/settings`, { caption: $('#caption').value }).catch(() => {}), 700);
+});
+$('#btnSend').addEventListener('click', () => {
+  const r = sendReady(); const p = P();
+  if (r.conn) return openConn();
+  if (!r.ok) return toast(r.why, true);
+  const lasting = p.settings.mode === 'lasting';
+  const to = S.to === 'self' ? `Myself (+${S.data.wa.me})` : '+' + $('#toNum').value.replace(/[\s+()-]/g, '');
+  const cap = $('#caption').value.trim();
+  $('#cfBody').innerHTML = `<div class="covthumb" style="width:100%;max-width:260px;justify-self:center"><img src="/api/projects/${p.id}/cover?t=${p.cover.updatedAt}" alt="Cover"></div>
+    <div class="sumrow"><span>To</span><span><strong>${esc(to)}</strong></span></div>
+    <div class="sumrow"><span>Video</span><span>${esc(p.name)}, ${fmtDur(p.video.seconds)}, ${fmtBytes(lasting ? p.build.bytes : p.video.bytes)}</span></div>
+    <div class="sumrow"><span>Mode</span><span>${lasting ? `Lasting cover, ${p.build.width} × ${p.build.height}` : 'Untouched original'}</span></div>
+    <div class="sumrow"><span>Caption</span><span>${cap ? esc(cap) : 'None'}</span></div>
+    <p class="sub">One message goes to one chat, from +${esc(S.data.wa.me)}. iPhone recipients will see their phone's own frame after download.</p>`;
+  openSheet('sheetConfirm');
+});
+$('#btnConfirm').addEventListener('click', run(async () => {
+  const p = P(); const btn = $('#btnConfirm'); btn.disabled = true;
+  try {
+    await api('POST', `/api/projects/${p.id}/send`, { confirm: true, self: S.to === 'self', to: S.to === 'self' ? undefined : $('#toNum').value, caption: $('#caption').value.trim() });
+    closeSheet('sheetConfirm'); toast('Sending. Watch the status in the history below.'); await poll();
+    $('#cardHistory').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } finally { btn.disabled = false; }
+}));
+$('#btnClearHist').addEventListener('click', run(async () => { if (confirm('Clear the sending history? Messages already sent are not affected.')) { await api('POST', '/api/history/clear', {}); await poll(); } }));
+
+// ---------- connection / pin ----------
+function openConn() { openSheet('sheetConn'); S.sig.connBody = null; renderConn(); }
+$('#waPill').addEventListener('click', openConn);
+$('#btnPin').addEventListener('click', run(async () => { await api('POST', '/api/pin', { pin: $('#pinIn').value.trim() }); closeSheet('sheetPin'); $('#pinIn').value = ''; await poll(); }));
+$('#pinIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btnPin').click(); });
+
+// ---------- cover editor ----------
+const FONTS = [
+  ['Cinzel', '"Cinzel", "Marcellus", Georgia, serif'], ['Marcellus', '"Marcellus", Georgia, serif'],
+  ['Cormorant Garamond', '"Cormorant Garamond", Georgia, serif'], ['Playfair Display', '"Playfair Display", Georgia, serif'],
+  ['Montserrat', '"Montserrat", Arial, sans-serif'], ['Bebas Neue', '"Bebas Neue", Impact, sans-serif'],
+  ['Georgia', 'Georgia, serif'], ['Arial', 'Arial, Helvetica, sans-serif'],
+];
+const fontCss = (name) => (FONTS.find((f) => f[0] === name) || FONTS[0])[1];
+const COLORS = ['#ffffff', '#f1dba0', '#c8a24b', '#0b0b0c'];
+let ED = null, edDrag = null, edRaf = 0;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That image could not be opened.')); i.src = src; });
+const srcSize = (s) => [s.naturalWidth || s.videoWidth || s.width, s.naturalHeight || s.videoHeight || s.height];
+
+async function openEditor() {
+  const p = P(); if (!p) return;
+  if (!S.designs[p.id]) {
+    const k = Math.min(1, 1920 / Math.max(p.video.width, p.video.height));
+    const d = { W: Math.round(p.video.width * k), H: Math.round(p.video.height * k), bg: { src: null, zoom: 1, x: 0.5, y: 0.5 }, dim: 0, layers: [], sel: -1, tab: 'bg', scrub: false, t: 0 };
+    try {
+      if (p.cover) d.bg.src = await loadImg(`/api/projects/${p.id}/cover?t=${p.cover.updatedAt}`);
+      else if (S.frames[p.id]?.first) d.bg.src = await loadImg(S.frames[p.id].first);
+    } catch { /* start on black */ }
+    S.designs[p.id] = d;
+  }
+  ED = S.designs[p.id]; ED.pid = p.id;
+  const c = $('#edCanvas'); c.width = ED.W; c.height = ED.H;
+  const m = $('#edMini'); m.width = 208; m.height = Math.round(208 * ED.H / ED.W);
+  $('#editor').hidden = false; document.body.style.overflow = 'hidden';
+  edPanel(); edDraw();
+}
+function closeEditor() { $('#editor').hidden = true; document.body.style.overflow = ''; edVideo?.pause(); }
+$('#edClose').addEventListener('click', closeEditor);
+
+function edDraw(exporting) {
+  if (!ED) return;
+  const c = $('#edCanvas'), x = c.getContext('2d'), { W, H, bg } = ED;
+  x.save(); x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  if (bg.src) {
+    const [iw, ih] = srcSize(bg.src); const sc = Math.max(W / iw, H / ih) * bg.zoom; const dw = iw * sc, dh = ih * sc;
+    bg._dw = dw; bg._dh = dh; x.imageSmoothingQuality = 'high';
+    x.drawImage(bg.src, (W - dw) * bg.x, (H - dh) * bg.y, dw, dh);
+  }
+  if (ED.dim > 0) { x.fillStyle = `rgba(0,0,0,${ED.dim})`; x.fillRect(0, 0, W, H); }
+  ED.layers.forEach((L, i) => {
+    if (L.type === 'text') {
+      const px = L.size * H; x.font = `${L.bold ? 700 : 400} ${px}px ${fontCss(L.font)}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      if ('letterSpacing' in x) x.letterSpacing = (L.spacing * px).toFixed(1) + 'px';
+      const lines = (L.text || ' ').split('\n'), lh = px * 1.2, total = lh * lines.length; let mw = 0;
+      x.fillStyle = L.color;
+      if (L.shadow) { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = px * 0.28; x.shadowOffsetY = px * 0.04; }
+      lines.forEach((ln, j) => { x.fillText(ln, L.x * W, L.y * H - total / 2 + lh * (j + 0.5)); mw = Math.max(mw, x.measureText(ln).width); });
+      x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0; if ('letterSpacing' in x) x.letterSpacing = '0px';
+      const pad = px * 0.25; L._box = [L.x * W - mw / 2 - pad, L.y * H - total / 2 - pad, mw + pad * 2, total + pad * 2];
+    } else {
+      const [iw, ih] = srcSize(L.img); const w = L.w * W, h = w * ih / iw;
+      x.drawImage(L.img, L.x * W - w / 2, L.y * H - h / 2, w, h); L._box = [L.x * W - w / 2, L.y * H - h / 2, w, h];
+    }
+    if (!exporting && i === ED.sel) { x.strokeStyle = '#f1dba0'; x.lineWidth = Math.max(2, W / 400); x.setLineDash([W / 80, W / 120]); x.strokeRect(...L._box); x.setLineDash([]); }
+  });
+  x.restore();
+  if (!exporting) { const m = $('#edMini'); const mx = m.getContext('2d'); mx.imageSmoothingQuality = 'high'; mx.drawImage(c, 0, 0, m.width, m.height); }
+}
+const edRedraw = () => { cancelAnimationFrame(edRaf); edRaf = requestAnimationFrame(() => edDraw()); };
+
+// drag: a layer when one is under the finger, otherwise the picture
+const edCanvas = $('#edCanvas');
+const edPoint = (e) => { const r = edCanvas.getBoundingClientRect(); return [(e.clientX - r.left) * ED.W / r.width, (e.clientY - r.top) * ED.H / r.height]; };
+edCanvas.addEventListener('pointerdown', (e) => {
+  if (!ED) return; const [px, py] = edPoint(e); let hit = -1;
+  for (let i = ED.layers.length - 1; i >= 0; i--) { const b = ED.layers[i]._box; if (b && px >= b[0] && px <= b[0] + b[2] && py >= b[1] && py <= b[1] + b[3]) { hit = i; break; } }
+  const changed = hit !== ED.sel; ED.sel = hit;
+  if (hit >= 0) { const L = ED.layers[hit]; ED.tab = L.type === 'text' ? 'text' : 'logo'; edDrag = { px, py, x: L.x, y: L.y, L }; }
+  else edDrag = { px, py, x: ED.bg.x, y: ED.bg.y, L: null };
+  edCanvas.setPointerCapture(e.pointerId); edCanvas.style.cursor = 'grabbing';
+  if (changed) edPanel(); edRedraw();
+});
+edCanvas.addEventListener('pointermove', (e) => {
+  if (!edDrag) return; const [px, py] = edPoint(e); const dx = px - edDrag.px, dy = py - edDrag.py;
+  if (edDrag.L) { edDrag.L.x = clamp(edDrag.x + dx / ED.W, 0, 1); edDrag.L.y = clamp(edDrag.y + dy / ED.H, 0, 1); }
+  else { const b = ED.bg; if (b._dw > ED.W + 1) b.x = clamp(edDrag.x - dx / (b._dw - ED.W), 0, 1); if (b._dh > ED.H + 1) b.y = clamp(edDrag.y - dy / (b._dh - ED.H), 0, 1); }
+  edRedraw();
+});
+const edUp = () => { edDrag = null; edCanvas.style.cursor = 'grab'; };
+edCanvas.addEventListener('pointerup', edUp); edCanvas.addEventListener('pointercancel', edUp);
+
+// frame picker
+let edVideo = null, edSeeking = false, edPending = null;
+function edSeek(t) {
+  const p = P(); if (!p) return;
+  if (!edVideo || edVideo._pid !== p.id) {
+    edVideo = document.createElement('video'); edVideo._pid = p.id; edVideo.muted = true; edVideo.playsInline = true; edVideo.preload = 'auto';
+    edVideo.src = `/api/projects/${p.id}/video`;
+    edVideo.addEventListener('seeked', () => {
+      edSeeking = false;
+      const k = Math.min(1, 1920 / Math.max(edVideo.videoWidth, edVideo.videoHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(edVideo.videoWidth * k); c.height = Math.round(edVideo.videoHeight * k);
+      try { c.getContext('2d').drawImage(edVideo, 0, 0, c.width, c.height); if (ED) { ED.bg.src = c; edRedraw(); } } catch { /* frame not ready */ }
+      if (edPending !== null) { const n = edPending; edPending = null; edSeek(n); }
+    });
+    edVideo.addEventListener('error', () => toast('This browser cannot read frames from this video. Choose an image instead.', true));
+  }
+  if (edSeeking) { edPending = t; return; }
+  edSeeking = true;
+  const go = () => { edVideo.currentTime = clamp(t, 0.01, Math.max(0.02, (edVideo.duration || p.video.seconds) - 0.05)); };
+  if (edVideo.readyState >= 1) go(); else edVideo.addEventListener('loadedmetadata', go, { once: true });
+}
+
+function rangeRow(id, label, min, max, step, value, fmt) {
+  return `<div class="range"><div><label for="${id}">${label}</label><span id="${id}V">${fmt(value)}</span></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"></div>`;
+}
+function wireRange(id, fmt, fn) { const el = $('#' + id); if (el) el.addEventListener('input', () => { const v = parseFloat(el.value); $('#' + id + 'V').textContent = fmt(v); fn(v); edRedraw(); }); }
+const pct = (v) => Math.round(v * 100) + '%';
+
+function edPanel() {
+  if (!ED) return; const p = P();
+  seg('segEd', ED.tab, (v) => { ED.tab = v; if (v === 'bg') ED.sel = -1; else { const i = ED.layers.findIndex((L) => L.type === (v === 'text' ? 'text' : 'logo')); if (ED.layers[ED.sel]?.type !== (v === 'text' ? 'text' : 'logo')) ED.sel = i; } edPanel(); edRedraw(); });
+  const sel = ED.layers[ED.sel]; let h = '';
+  const chips = (type) => ED.layers.map((L, i) => (L.type === type ? `<button type="button" data-i="${i}" aria-pressed="${i === ED.sel}">${type === 'text' ? esc((L.text || 'Text').split('\n')[0].slice(0, 22)) : 'Logo ' + (ED.layers.filter((q, j) => q.type === 'logo' && j <= i).length)}</button>` : '')).join('');
+  if (ED.tab === 'bg') {
+    h = `<div class="row"><button class="btn grow" id="edPick" type="button">Choose an image</button><button class="btn grow" id="edFrame" type="button">${ED.scrub ? 'Hide frame picker' : 'Use a video frame'}</button></div>
+      ${ED.scrub ? rangeRow('edT', 'Frame at', 0, Math.max(0.1, p.video.seconds - 0.05).toFixed(2), 0.01, ED.t, (v) => v.toFixed(2) + ' s') : ''}
+      ${rangeRow('edZoom', 'Zoom', 1, 4, 0.01, ED.bg.zoom, (v) => v.toFixed(2) + '×')}
+      ${rangeRow('edDim', 'Darken the picture', 0, 0.75, 0.01, ED.dim, pct)}
+      <p class="sub">Drag the picture on the canvas to reposition it. JPG, PNG and WebP images work. The cover is saved as a JPEG in your video's shape.</p>`;
+  } else if (ED.tab === 'text') {
+    h = `<div class="row"><button class="btn gold" id="edAddText" type="button">Add text</button></div><div class="layers">${chips('text')}</div>`;
+    if (sel?.type === 'text') h += `<div class="field"><label for="edText">Text</label><textarea class="in" id="edText" rows="2">${esc(sel.text)}</textarea></div>
+      <div class="field"><label for="edFont">Typeface</label><select class="in" id="edFont">${FONTS.map((f) => `<option ${f[0] === sel.font ? 'selected' : ''}>${f[0]}</option>`).join('')}</select></div>
+      ${rangeRow('edSize', 'Size', 0.03, 0.4, 0.005, sel.size, pct)}
+      ${rangeRow('edSpace', 'Letter spacing', 0, 0.4, 0.01, sel.spacing, pct)}
+      <div><p class="lbl" style="margin-bottom:8px">Colour</p><div class="swatches">${COLORS.map((c) => `<button class="sw" type="button" data-c="${c}" aria-pressed="${c === sel.color}" aria-label="Colour ${c}" style="background:${c}"></button>`).join('')}</div></div>
+      <label class="switch"><input type="checkbox" id="edBold" ${sel.bold ? 'checked' : ''}><span>Bold</span></label>
+      <label class="switch"><input type="checkbox" id="edShadow" ${sel.shadow ? 'checked' : ''}><span>Soft shadow for readability</span></label>
+      <div class="row"><button class="btn grow" id="edCentre" type="button">Centre it</button><button class="btn grow danger" id="edRemove" type="button">Remove</button></div>`;
+    else h += `<p class="sub">Add your brand, product name or offer. Tap a text on the canvas to edit it, and drag it to move it.</p>`;
+  } else {
+    h = `<div class="row"><button class="btn gold" id="edAddLogo" type="button">Add a logo</button></div><div class="layers">${chips('logo')}</div>`;
+    if (sel?.type === 'logo') h += `${rangeRow('edLogoW', 'Size', 0.05, 1, 0.005, sel.w, pct)}
+      <div class="row"><button class="btn grow" id="edCentre" type="button">Centre it</button><button class="btn grow danger" id="edRemove" type="button">Remove</button></div>`;
+    else h += `<p class="sub">A PNG with a transparent background looks best. Drag the logo on the canvas to place it.</p>`;
+  }
+  $('#edPanel').innerHTML = h;
+  $('#edPanel').querySelectorAll('.layers button').forEach((b) => b.addEventListener('click', () => { ED.sel = +b.dataset.i; edPanel(); edRedraw(); }));
+  $('#edPick')?.addEventListener('click', () => $('#fileBg').click());
+  $('#edFrame')?.addEventListener('click', () => { ED.scrub = !ED.scrub; if (ED.scrub) edSeek(ED.t); edPanel(); });
+  wireRange('edT', (v) => v.toFixed(2) + ' s', (v) => { ED.t = v; edSeek(v); });
+  wireRange('edZoom', (v) => v.toFixed(2) + '×', (v) => { ED.bg.zoom = v; });
+  wireRange('edDim', pct, (v) => { ED.dim = v; });
+  $('#edAddText')?.addEventListener('click', async () => {
+    const n = ED.layers.filter((L) => L.type === 'text').length;
+    ED.layers.push({ type: 'text', text: n ? 'Your text' : 'YOUR BRAND', font: 'Cinzel', size: n ? 0.07 : 0.11, color: '#ffffff', bold: false, spacing: 0.06, shadow: true, x: 0.5, y: clamp(0.5 + n * 0.14, 0.1, 0.9) });
+    ED.sel = ED.layers.length - 1; edPanel(); edRedraw(); $('#edText')?.select();
+    try { await document.fonts.load('400 40px "Cinzel"'); edRedraw(); } catch { /* fallback font */ }
+  });
+  $('#edAddLogo')?.addEventListener('click', () => $('#fileLogo').click());
+  if (sel?.type === 'text') {
+    $('#edText').addEventListener('input', (e) => { sel.text = e.target.value; edRedraw(); const chip = $('#edPanel').querySelector(`.layers button[data-i="${ED.sel}"]`); if (chip) chip.textContent = (sel.text || 'Text').split('\n')[0].slice(0, 22); });
+    $('#edFont').addEventListener('change', async (e) => { sel.font = e.target.value; edRedraw(); try { await document.fonts.load(`${sel.bold ? 700 : 400} 40px "${sel.font}"`); edRedraw(); } catch { /* fallback */ } });
+    wireRange('edSize', pct, (v) => { sel.size = v; }); wireRange('edSpace', pct, (v) => { sel.spacing = v; });
+    $('#edPanel').querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => { sel.color = b.dataset.c; $('#edPanel').querySelectorAll('.sw').forEach((q) => q.setAttribute('aria-pressed', String(q === b))); edRedraw(); }));
+    $('#edBold').addEventListener('change', async (e) => { sel.bold = e.target.checked; edRedraw(); try { await document.fonts.load(`700 40px "${sel.font}"`); edRedraw(); } catch { /* fallback */ } });
+    $('#edShadow').addEventListener('change', (e) => { sel.shadow = e.target.checked; edRedraw(); });
+  }
+  if (sel?.type === 'logo') wireRange('edLogoW', pct, (v) => { sel.w = v; });
+  $('#edCentre')?.addEventListener('click', () => { sel.x = 0.5; if (sel.type === 'logo') sel.y = 0.5; edRedraw(); });
+  $('#edRemove')?.addEventListener('click', () => { ED.layers.splice(ED.sel, 1); ED.sel = -1; edPanel(); edRedraw(); });
+}
+$('#fileBg').addEventListener('change', run(async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !ED) return;
+  const url = URL.createObjectURL(f);
+  try { ED.bg.src = await loadImg(url); ED.bg.zoom = 1; ED.bg.x = 0.5; ED.bg.y = 0.5; ED.scrub = false; edPanel(); edRedraw(); } finally { setTimeout(() => URL.revokeObjectURL(url), 60000); }
+}));
+$('#fileLogo').addEventListener('change', run(async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !ED) return;
+  const img = await loadImg(URL.createObjectURL(f));
+  ED.layers.push({ type: 'logo', img, w: 0.28, x: 0.5, y: 0.22 }); ED.sel = ED.layers.length - 1; ED.tab = 'logo'; edPanel(); edRedraw();
+}));
+$('#edSave').addEventListener('click', run(async () => {
+  if (!ED) return; const btn = $('#edSave'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await document.fonts.ready; edDraw(true);
+    const blob = await new Promise((res) => $('#edCanvas').toBlob(res, 'image/jpeg', 0.92));
+    edDraw();
+    if (!blob) throw new Error('The cover could not be exported. Try a different image.');
+    await api('PUT', `/api/projects/${ED.pid}/cover`, undefined, blob);
+    closeEditor(); toast('Cover saved.'); await poll();
+  } finally { btn.disabled = false; btn.textContent = 'Save cover'; }
+}));
+
+// ---------- go ----------
+poll().then(onProjectSwitch).then(render);
+setInterval(() => { if (!document.hidden) poll(); }, 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+</script>
+</body>
+</html>
