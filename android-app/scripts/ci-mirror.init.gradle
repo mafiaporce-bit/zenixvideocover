@@ -1,0 +1,14 @@
+// Used only by the CI build. Maven Central sometimes answers GitHub's build machines with
+// "429 Too Many Requests", so every project also gets Google's mirror of Maven Central, listed first.
+def zvcMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+allprojects {
+    buildscript {
+        repositories {
+            maven { url zvcMirror }
+        }
+    }
+    repositories {
+        maven { url zvcMirror }
+    }
+}

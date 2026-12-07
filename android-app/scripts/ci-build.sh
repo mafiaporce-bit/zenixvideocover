@@ -41,7 +41,14 @@ else
     -storepass "$ZVC_KEYSTORE_PASSWORD" -keypass "$ZVC_KEYSTORE_PASSWORD" -dname "CN=ZENIX VideoCover test build" >/dev/null 2>&1
   echo "signing: temporary key for this build only (a newer build cannot install over it)" | tee "$ROOT/signing.txt"
 fi
-./gradlew --no-daemon --stacktrace assembleRelease
+# Downloads are cached between attempts, so a retry continues where the last one stopped.
+OK=0
+for attempt in 1 2 3 4; do
+  echo "-- gradle attempt $attempt"
+  if ./gradlew --no-daemon --init-script "$ROOT/android-app/scripts/ci-mirror.init.gradle" assembleRelease; then OK=1; break; fi
+  sleep $((attempt * 20))
+done
+[ "$OK" = 1 ] || { echo "== GRADLE FAILED after 4 attempts"; exit 1; }
 
 mkdir -p "$ROOT/out"
 APK="$ROOT/out/ZENIX-VideoCover-v${ZVC_VERSION}-b${GITHUB_RUN_NUMBER:-0}.apk"
